@@ -67,6 +67,10 @@ jobs:
         run: |
           python -m pip install --no-deps --target "$RUNNER_TEMP/aegis-wheel" dist/*.whl
           PYTHONPATH="$RUNNER_TEMP/aegis-wheel" python -c "from importlib.resources import files; p = files('aegis').joinpath('templates'); assert p.is_dir() and any(p.iterdir()), 'report templates missing from wheel'; import aegis; print(aegis.__file__)"
+      - name: Create source ZIP for Windows users
+        run: |
+          VERSION="$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          git archive --format=zip --prefix="aegis-$VERSION/" "$GITHUB_SHA" -o "dist/aegis-$VERSION-source.zip"
       - name: Publish preview release and attach distributions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,8 +90,12 @@ jobs:
             exit 1
           fi
 
-          gh release create "$TAG" dist/* \
-            --title "Aegis $TAG" \
-            --notes-file CHANGELOG.md \
-            --prerelease \
-            --target "$GITHUB_SHA"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "Aegis $TAG" \
+              --notes-file CHANGELOG.md \
+              --prerelease \
+              --target "$GITHUB_SHA"
+          fi
