@@ -6,10 +6,11 @@ never uses a credential it discovers.
 
 ## Windows release package
 
-The GitHub Release includes `aegis-<version>-windows.zip`, an offline installation bundle for Windows.
-Extract it and run `install.bat`. It installs the Aegis wheel and its bundled dependencies without downloading
-packages from the internet. Python 3.11 or 3.12 must already be installed. After installation, open a new
-Command Prompt and run `aegis --help`.
+The GitHub Release includes `aegis-<version>-windows.zip`, an offline Windows installation/update bundle.
+Extract it and double-click `install.bat`. The PowerShell wizard detects 64-bit Python 3.11–3.14, creates
+Aegis's private `%LOCALAPPDATA%\Aegis\.venv`, and installs bundled wheels without requiring admin rights
+or downloading packages. Open a new Command Prompt and run `aegis --help`. For later releases, download the new
+Windows bundle and run the same wizard again; it replaces only `.venv` and preserves reports and other files.
 
 The separate `-source.zip` is the source-code archive; it is not the offline installer.
 
@@ -72,7 +73,7 @@ with ID, category, URL, severity, confidence, explanation, evidence, impact, rem
 coverage limitations - scoring methodology - scan configuration and timestamps.
 
 ## Development
-Use CPython 3.11 or 3.12. The same pinned dependency set is used in CI and in the documented local workflow:
+Use CPython 3.11, 3.12, 3.13 or 3.14. The same pinned dependency set is used in CI and in the documented local workflow:
 
 ```bash
 python -m pip install -r requirements-dev.txt
@@ -83,7 +84,7 @@ mypy src/aegis
 python -m build --no-isolation
 ```
 
-GitHub Actions runs the test suite, Ruff, and an incremental mypy check on Python 3.11 and 3.12, then builds
+GitHub Actions runs the test suite, Ruff and mypy on Python 3.11–3.14, and runs Windows installer/update smoke tests on all four versions. It then builds
 a wheel and source distribution and checks that report templates are present in the wheel. Mypy checks annotated code
 and function bodies, but it is not configured in strict mode because several legacy helpers remain unannotated. A
 passing CI run is required before a release is created.
@@ -93,12 +94,7 @@ plan and status: `docs/IMPLEMENTATION_PLAN.md`. Tests use intentionally vulnerab
 loopback, mock TLS/DNS servers and malformed-response servers; **no test contacts a real host**.
 
 ## Verification status (please read)
-The existing test suite was previously run on CPython 3.12 / OpenSSL 3.0.13 / Linux against local fixtures. This change
-adds CI coverage for CPython 3.11 and 3.12 plus mandatory Ruff/mypy checks, but those checks are not verified until the
-workflow completes successfully. The project has not been validated against real internet hosts (by design), a real
-recursive DNS resolver, or browser rendering of the HTML report. The built-in library advisory snapshot was curated
-without network access - verify each cited CVE before relying on it. `requirements.txt` and `requirements-dev.txt`
-pin package versions, but they do not yet enforce hashes. See `docs/IMPLEMENTATION_PLAN.md` section 7.
+CI now covers CPython 3.11, 3.12, 3.13 and 3.14, including Windows installer/update smoke tests. The checks must complete successfully before a release is created. The project has not been validated against real internet hosts (by design), a real recursive DNS resolver, or browser rendering of the HTML report. The built-in library advisory snapshot is limited; verify each cited CVE before relying on it. `requirements.txt` and `requirements-dev.txt` pin package versions but do not yet enforce hashes. See `docs/IMPLEMENTATION_PLAN.md` section 7.
 
 ## Known limitations
 No injection/authentication/access-control testing, no JavaScript execution, no authenticated scanning, no Certificate

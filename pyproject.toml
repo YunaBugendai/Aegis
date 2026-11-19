@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegis-scanner"
-version = "0.1.0"
+version = "0.2.0"
 description = "Non-destructive web security assessment platform"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.15"
 license = { text = "Proprietary" }
 dependencies = [
   "cryptography==50.0.2",
   "Jinja2==3.1.6",
-  "reportlab==5.0.1",
+  "reportlab==5.1.0",
 ]
 
 [project.scripts]

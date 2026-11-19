@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -74,3 +74,48 @@ jobs:
         run: |
           python -m pip install --no-deps --target "$RUNNER_TEMP/aegis-wheel" dist/*.whl
           PYTHONPATH="$RUNNER_TEMP/aegis-wheel" python -c "from importlib.resources import files; p = files('aegis').joinpath('templates'); assert p.is_dir() and any(p.iterdir()), 'report templates missing from wheel'; import aegis; print(aegis.__file__)"
+
+
+  windows-installer-smoke:
+    name: Windows installer smoke test (Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Build app wheel and download runtime wheels
+        shell: pwsh
+        run: |
+          python -m build --wheel --no-isolation
+          $bundle = Join-Path $env:RUNNER_TEMP "aegis-installer-bundle"
+          $wheels = Join-Path $bundle "wheels"
+          New-Item -ItemType Directory -Path $wheels -Force | Out-Null
+          Copy-Item (Get-ChildItem dist -Filter "aegis_scanner-*.whl" | Select-Object -First 1).FullName $wheels
+          python -m pip download --only-binary=:all: --dest $wheels -r requirements.txt
+          Copy-Item packaging/windows/install.ps1 $bundle
+          Copy-Item packaging/windows/install.bat $bundle
+          $version = python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])"
+          Set-Content -Path (Join-Path $bundle "VERSION.txt") -Value $version -NoNewline
+          "BUNDLE=$bundle" >> $env:GITHUB_ENV
+          "PYTHON_EXE=$(python -c 'import sys; print(sys.executable)')" >> $env:GITHUB_ENV
+
+      - name: Install, update and verify report preservation
+        shell: pwsh
+        run: |
+          $installRoot = Join-Path $env:RUNNER_TEMP "Aegis Installer Smoke Test"
+          & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File packaging/windows/smoke-test.ps1 -BundleRoot $env:BUNDLE -InstallRoot $installRoot -PythonExe $env:PYTHON_EXE
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
