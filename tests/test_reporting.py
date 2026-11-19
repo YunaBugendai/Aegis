@@ -1,12 +1,11 @@
 import json
-import re
 import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
-from aegis.models import CheckRecord, CheckStatus, Confidence, Evidence, FindingType, ScanResult, ScanStatus, Severity, Verification
+from aegis.models import CheckRecord, CheckStatus, Evidence, FindingType, ScanResult, ScanStatus, Severity, Verification
 from aegis.reporting import render_html, render_json, render_pdf, write_reports
 from aegis.rules import make_finding
 from aegis.scoring import assess
@@ -155,7 +154,8 @@ class WriteReports(unittest.TestCase):
                 write_reports(result(), Path(d), ("docx",))
 
     def test_reports_are_owner_only(self):
-        import os, stat
+        import os
+        import stat
         if os.name != "posix":
             self.skipTest("POSIX permissions only")
         with tempfile.TemporaryDirectory() as d:
