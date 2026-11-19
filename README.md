@@ -5,6 +5,15 @@ non-destructive requests (GET/HEAD/OPTIONS only). It produces evidence-based fin
 PDF) that state what was and was not checked. It never claims to find every vulnerability, never exploits anything, and
 never uses a credential it discovers.
 
+## Windows release package
+
+The GitHub Release includes `aegis-<version>-windows.zip`, an offline installation bundle for Windows.
+Extract it and run `install.bat`. It installs the Aegis wheel and its bundled dependencies without downloading
+packages from the internet. Python 3.11 or 3.12 must already be installed. After installation, open a new
+Command Prompt and run `aegis --help`.
+
+The separate `-source.zip` is the source-code archive; it is not the offline installer.
+
 ## Quick start
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
