@@ -22,8 +22,15 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo Installing Aegis and bundled dependencies...
-"%PYTHON%" -m pip install --no-index --find-links "%~dp0wheels" "aegis-scanner==0.1.0"
+for /f "delims=" %%V in ('type "%~dp0VERSION.txt"') do set "VERSION=%%V"
+if not defined VERSION (
+  echo ERROR: VERSION.txt is missing or empty.
+  pause
+  exit /b 1
+)
+
+echo Installing Aegis %VERSION% and bundled dependencies...
+"%PYTHON%" -m pip install --no-index --find-links "%~dp0wheels" "aegis-scanner==%VERSION%"
 if errorlevel 1 (
   echo ERROR: Installation failed. No internet connection is used by this installer.
   pause
