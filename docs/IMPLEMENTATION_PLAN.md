@@ -41,7 +41,7 @@ source maps, embedded secrets, library versions, SRI, mixed content, cleartext f
 assessment, JSON/HTML/PDF reports, CLI, plugin registration.
 
 **Deliberately not implemented** (reported as skipped/manual in every scan, never silently omitted):
-- Certificate Transparency lookups and subdomain enumeration (third-party queries; out of authorized scope).
+- Certificate Transparency lookups and subdomain enumeration (third-party queries; not included in the current scan scope).
 - DNSSEC signature-chain validation (presence only).
 - Injection / authentication / access-control testing (would require attack payloads or credentials).
 - JavaScript execution, authenticated crawling, HTTP/2 and HTTP/3 specific checks.
