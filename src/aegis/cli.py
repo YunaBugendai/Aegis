@@ -10,10 +10,9 @@ from pathlib import Path
 
 from . import __version__
 from .audit import configure_logging
-from .auth import ChallengeStore
 from .config import ScanConfig
 from .engine import Scanner
-from .errors import AegisError, AuthorizationError, ConfigError, ScanCancelled, SSRFBlocked, TargetError
+from .errors import AegisError, ConfigError, ScanCancelled, SSRFBlocked, TargetError
 from .models import ScanStatus, Severity
 from .modules.base import discover_modules
 from .reporting import FORMATS, write_reports
@@ -27,7 +26,7 @@ _FAIL_ON = {"critical": Severity.CRITICAL, "high": Severity.HIGH, "medium": Seve
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="aegis", description="Authorization-gated, non-destructive web security assessment.")
+    p = argparse.ArgumentParser(prog="aegis", description="Non-destructive web security assessment.")
     p.add_argument("--version", action="version", version=f"aegis {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
@@ -47,17 +46,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--skip-modules", help="comma-separated module ids to skip")
     s.add_argument("--dns-server", action="append", default=[], help="recursive resolver IP (repeatable)")
     s.add_argument("--ca-file", help="extra CA bundle for private PKI")
-    s.add_argument("--state-dir", help="where the authorization secret is kept (default ~/.aegis)")
-    s.add_argument("--lab-mode", action="store_true", help="permit loopback/private targets (for your own test environments)")
-    s.add_argument("--confirm-authorized", action="store_true",
-                   help="with --lab-mode: attest that you are authorized to test this private target")
+    s.add_argument("--lab-mode", action="store_true", help="permit loopback/private targets in your own local test environments")
     s.add_argument("--fail-on", default="high", choices=[*_FAIL_ON, "never"],
                    help="exit with status 1 if a finding of at least this severity exists (default: high)")
     s.add_argument("--log-level", default="WARNING")
-
-    t = sub.add_parser("auth-token", help="show how to prove ownership of a domain")
-    t.add_argument("host")
-    t.add_argument("--state-dir")
 
     sub.add_parser("modules", help="list detection modules")
     sub.add_parser("rules", help="list every finding rule")
@@ -67,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
 def _config_from_args(a: argparse.Namespace) -> ScanConfig:
     kw: dict = {"lab_mode": a.lab_mode, "respect_robots_txt": not a.no_robots,
                 "probe_well_known_paths": not a.no_probes, "dns_servers": tuple(a.dns_server),
-                "ca_file": a.ca_file, "state_dir": a.state_dir}
+                "ca_file": a.ca_file}
     for arg, key in (("max_urls", "max_urls"), ("max_depth", "max_crawl_depth"), ("rps", "requests_per_second"),
                      ("max_requests", "max_requests"), ("concurrency", "max_concurrency"), ("timeout", "scan_timeout")):
         if getattr(a, arg) is not None:
@@ -80,7 +72,7 @@ def _config_from_args(a: argparse.Namespace) -> ScanConfig:
 
 
 async def _scan(a: argparse.Namespace, cfg: ScanConfig, audit_path: Path):
-    scanner = Scanner(cfg, lab_attested=a.confirm_authorized, audit_path=audit_path)
+    scanner = Scanner(cfg, audit_path=audit_path)
     try:
         asyncio.get_running_loop().add_signal_handler(signal.SIGINT, scanner.cancel)
     except (NotImplementedError, RuntimeError):      # e.g. Windows event loops
@@ -93,9 +85,6 @@ def cmd_scan(a: argparse.Namespace) -> int:
     bad = [f for f in formats if f not in FORMATS]
     if bad:
         print(f"error: unknown format(s): {', '.join(bad)}", file=sys.stderr)
-        return EXIT_USAGE
-    if a.lab_mode and not a.confirm_authorized:
-        print("error: --lab-mode requires --confirm-authorized (you attest that you may test this target)", file=sys.stderr)
         return EXIT_USAGE
     try:
         cfg = _config_from_args(a)
@@ -112,12 +101,9 @@ def cmd_scan(a: argparse.Namespace) -> int:
     audit_path = a.output_dir / f"aegis-audit-{datetime.now(UTC):%Y%m%dT%H%M%SZ}.jsonl"
     try:
         result = asyncio.run(_scan(a, cfg, audit_path))
-    except AuthorizationError as exc:
-        print(f"authorization failed - nothing was scanned.\n{exc}", file=sys.stderr)
-        return EXIT_USAGE
     except SSRFBlocked as exc:
         print(f"error: target refused by the network safety policy: {exc}\n"
-              "(loopback/private targets are only allowed with --lab-mode --confirm-authorized; "
+              "(loopback/private targets are only allowed with --lab-mode; "
               "link-local, metadata and reserved ranges are never allowed)", file=sys.stderr)
         return EXIT_USAGE
     except (TargetError, ConfigError) as exc:
@@ -153,13 +139,6 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "scan":
         return cmd_scan(args)
-    if args.command == "auth-token":
-        try:
-            print(ChallengeStore(args.state_dir).instructions(parse_target(args.host).host))
-        except (AegisError, OSError) as exc:
-            print(f"error: {exc}", file=sys.stderr)
-            return EXIT_USAGE
-        return EXIT_OK
     if args.command == "modules":
         for mid, cls in discover_modules().items():
             print(f"{mid:14} {cls.name} - {cls.description}")
