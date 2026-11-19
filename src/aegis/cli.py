@@ -92,13 +92,18 @@ def cmd_scan(a: argparse.Namespace) -> int:
         unknown = (set(cfg.enabled_modules or ()) | set(cfg.disabled_modules)) - known
         if unknown:
             raise ConfigError(f"unknown module id(s): {', '.join(sorted(unknown))} (available: {', '.join(sorted(known))})")
-        parse_target(a.target)
+        target = parse_target(a.target)
     except (ConfigError, TargetError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
     configure_logging(a.log_level)
-    a.output_dir.mkdir(parents=True, exist_ok=True)
-    audit_path = a.output_dir / f"aegis-audit-{datetime.now(UTC):%Y%m%dT%H%M%SZ}.jsonl"
+    # Group every scan under its target and a unique UTC timestamp. This keeps
+    # reports and the matching audit trail together without overwriting older scans.
+    target_folder = "".join(ch if ch.isalnum() or ch in ".-" else "_" for ch in target.host.lower())
+    run_folder = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    scan_output_dir = a.output_dir / (target_folder or "target") / run_folder
+    scan_output_dir.mkdir(parents=True, exist_ok=True)
+    audit_path = scan_output_dir / "aegis-audit.jsonl"
     try:
         result = asyncio.run(_scan(a, cfg, audit_path))
     except SSRFBlocked as exc:
@@ -116,7 +121,7 @@ def cmd_scan(a: argparse.Namespace) -> int:
         print(f"scan error: {exc}", file=sys.stderr)
         return EXIT_SCAN_ERROR
 
-    paths = write_reports(result, a.output_dir, formats)
+    paths = write_reports(result, scan_output_dir, formats)
     assessment = assess(result.findings, result.status, result.checks, bool(result.stats.get("budget_exhausted")))
     print(f"Target:      {result.target}")
     print(f"Status:      {result.status.value}" + (f" ({result.error})" if result.error else ""))
