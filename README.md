@@ -66,9 +66,10 @@ mypy src/aegis
 python -m build --no-isolation
 ```
 
-GitHub Actions runs the test suite and static checks on Python 3.11 and 3.12, then builds a wheel and source
-distribution and checks that report templates are present in the wheel. A passing CI run is required; static-analysis
-jobs are not advisory. The workflow itself still needs its first successful run after this change.
+GitHub Actions runs the test suite, Ruff, and an incremental mypy check on Python 3.11 and 3.12, then builds
+a wheel and source distribution and checks that report templates are present in the wheel. Mypy checks annotated code
+and function bodies, but it is not configured in strict mode because several legacy helpers remain unannotated. A
+passing CI run is required before a release is created.
 
 Architecture, adding modules and the threat model: `docs/ARCHITECTURE.md`, `docs/THREAT_MODEL.md`;
 plan and status: `docs/IMPLEMENTATION_PLAN.md`. Tests use intentionally vulnerable, hardened and SPA fixture apps bound to
