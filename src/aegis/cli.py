@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("scan", help="assess a website you are authorized to test")
     s.add_argument("target", help="URL or hostname, e.g. https://example.com")
-    s.add_argument("--format", default=",".join(FORMATS), help="comma-separated: html,json,pdf (default: all)")
+    s.add_argument("--format", default=",".join(FORMATS), help="comma-separated: html,json,pdf,sarif (default: all)")
     s.add_argument("--output-dir", type=Path, default=Path("aegis-reports"))
     s.add_argument("--max-urls", type=int, help="maximum pages to crawl")
     s.add_argument("--max-depth", type=int, help="maximum crawl depth")
