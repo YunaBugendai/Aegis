@@ -1,18 +1,12 @@
 # Publishing a preview release
 
-Releases are created automatically only after the tagged commit passes the full release workflow.
+The release workflow is designed to publish only after all checks and packaging steps pass. It can be started from the GitHub website; no local Git commands are required.
 
-1. Merge the reviewed PR into `main` after its CI checks pass.
-2. In your local Aegis clone, update the main branch:
-   ```powershell
-   git switch main
-   git pull
-   ```
-3. Create and push the version tag:
-   ```powershell
-   git tag -a v0.1.0 -m "Aegis v0.1.0"
-   git push origin v0.1.0
-   ```
-4. GitHub Actions runs tests on Python 3.11 and 3.12, runs Ruff and mypy, builds the wheel and source archive, checks the report template, and then creates a **pre-release** with the built files attached.
+1. Confirm the release changes are on `main`.
+2. Open the repository's **Actions** tab and choose **Release**.
+3. Select **Run workflow**, choose branch `main`, and enter version `0.1.0` (without the leading `v`).
+4. GitHub Actions runs the test suite on Python 3.11 and 3.12, Ruff, mypy, builds the wheel and source archive, verifies the report templates in the wheel, and then creates the `v0.1.0` **pre-release** with the built files attached.
 
-If any validation or build step fails, the publish job does not run and no GitHub Release is created. Do not create the tag from the unmerged feature branch: the release should be cut from `main`.
+The workflow checks that the requested version matches `pyproject.toml`. If any validation or build step fails, the publish job does not run and no GitHub Release is created.
+
+A tag push such as `v0.1.0` also triggers the same release workflow.
