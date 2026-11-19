@@ -1,15 +1,11 @@
 import json
-import tempfile
 import unittest
-from pathlib import Path
 
 from aegis.config import ScanConfig
 from aegis.engine import Scanner
-from aegis.errors import AuthorizationError, SSRFBlocked, TargetError
-from aegis.auth import ChallengeStore
+from aegis.errors import SSRFBlocked, TargetError
 from aegis.models import CheckStatus, ScanStatus, Severity
 from tests.support import apps
-from tests.support.resolvers import StaticResolver
 from tests.support.servers import SiteServer
 
 
@@ -19,8 +15,8 @@ def lab_config(**kw):
 
 
 async def scan(app, *, cfg=None, **scanner_kw):
-    with SiteServer(app) as srv, tempfile.TemporaryDirectory() as d:
-        scanner = Scanner(cfg or lab_config(), lab_attested=True, store=ChallengeStore(d), **scanner_kw)
+    with SiteServer(app) as srv:
+        scanner = Scanner(cfg or lab_config(), **scanner_kw)
         result = await scanner.scan(srv.url("/"))
     return result, srv
 
@@ -32,9 +28,10 @@ class VulnerableApp(unittest.IsolatedAsyncioTestCase):
         cls.result, cls.server = asyncio.run(scan(apps.vulnerable_app))
         cls.rules = {f.rule_id for f in cls.result.findings}
 
-    def test_scan_completed_and_authorised_by_lab_attestation(self):
+    def test_scan_runs_without_ownership_verification(self):
         self.assertIn(self.result.status, (ScanStatus.COMPLETED, ScanStatus.INCOMPLETE), self.result.error)
-        self.assertEqual(self.result.authorization["method"], "lab_attestation")
+        self.assertEqual(self.result.authorization["method"], "not_verified")
+        self.assertIsNone(self.result.authorization["verified_at"])
         self.assertTrue(self.result.lab_mode)
 
     def test_expected_vulnerabilities_are_detected(self):
@@ -122,20 +119,10 @@ class HardenedApp(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any("200 for unknown paths" in c.detail for c in result.checks))
 
 
-class Gatekeeping(unittest.IsolatedAsyncioTestCase):
-    async def test_unauthorised_target_is_never_scanned(self):
-        with SiteServer(apps.hardened_app) as srv, tempfile.TemporaryDirectory() as d:
-            res = StaticResolver({"site.test": ["127.0.0.1"]})
-            scanner = Scanner(lab_config(), resolver=res, store=ChallengeStore(d))      # no attestation, no token
-            with self.assertRaises(AuthorizationError) as cm:
-                await scanner.scan(f"http://site.test:{srv.port}/")
-            self.assertIn("_aegis-challenge", str(cm.exception))
-            paths = srv.paths()
-        self.assertEqual(paths, ["/.well-known/aegis-verification.txt"])      # only the ownership probe happened
-
+class TargetSafety(unittest.IsolatedAsyncioTestCase):
     async def test_private_target_refused_outside_lab_mode(self):
-        with SiteServer(apps.hardened_app) as srv, tempfile.TemporaryDirectory() as d:
-            scanner = Scanner(ScanConfig(), lab_attested=True, store=ChallengeStore(d))
+        with SiteServer(apps.hardened_app) as srv:
+            scanner = Scanner(ScanConfig())
             with self.assertRaises(SSRFBlocked):
                 await scanner.scan(srv.url("/"))
             self.assertEqual(srv.requests, [])
@@ -148,8 +135,7 @@ class Gatekeeping(unittest.IsolatedAsyncioTestCase):
     async def test_unreachable_target_yields_failed_result_not_crash(self):
         import socket
         s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
-        with tempfile.TemporaryDirectory() as d:
-            result = await Scanner(lab_config(), lab_attested=True, store=ChallengeStore(d)).scan(f"http://127.0.0.1:{port}/")
+        result = await Scanner(lab_config()).scan(f"http://127.0.0.1:{port}/")
         self.assertEqual(result.status, ScanStatus.FAILED)
         self.assertTrue(result.error)
 
