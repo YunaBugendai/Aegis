@@ -137,7 +137,7 @@ jobs:
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
+            gh release upload "$TAG" dist/*.whl dist/*.tar.gz dist/*.zip --clobber
           else
             gh release create "$TAG" dist/* \
               --title "Aegis $TAG" \
