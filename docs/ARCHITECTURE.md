@@ -5,7 +5,7 @@
                       |
                  engine.Scanner.scan(target) -> ScanResult         (no UI imports, no printing)
                       |
- target.py  netpolicy.py  auth.py  httpclient.py  tls.py  dnswire.py  crawler.py
+ target.py  netpolicy.py  httpclient.py  tls.py  dnswire.py  crawler.py
  (scope)    (SSRF)      (ownership) (safe HTTP)  (TLS)   (DNS)       (bounded crawl)
                       |
                  modules/*  (transport, http_headers, cookies, cors, dns, exposure, frontend)
@@ -17,7 +17,6 @@
 | Concern | Module | Notes |
 |---|---|---|
 | Target validation | `target.py` | Scheme/host/port/IDN normalisation, rejects credentials, control chars, obscure IP notations. `Scope` = host + allowed (scheme, port) origins. |
-| Authorization | `auth.py` | Must succeed before any assessment traffic. HMAC challenge tokens bound to a domain. |
 | Network safety | `netpolicy.py` | Classifies IPs (incl. IPv4-mapped, NAT64, 6to4, IPv4-compatible); resolve once, validate all answers, pin. |
 | HTTP client | `httpclient.py` | Only GET/HEAD/OPTIONS; manual redirects; rate limiter, concurrency semaphore, budget, deadlines, size and decompression caps. |
 | Crawling | `crawler.py` | Same-origin, GET-only, depth/URL/script limits, robots.txt, state-changing-link skip, query-variant cap. |
@@ -28,6 +27,10 @@
 | Risk assessment | `scoring.py` | Qualitative; rules documented in METHODOLOGY.md. |
 | Reporting | `reporting/` | JSON (machine), HTML (Jinja2, autoescape, CSP), PDF (reportlab, escaping + length caps). |
 | Config / logging | `config.py`, `audit.py` | Hard ceilings reject (not clamp). Audit log is JSON-lines, one event per network action. |
+
+## Operator responsibility
+
+Aegis does not independently verify ownership or permission. The operator must only scan systems they own or have explicit permission to assess. The scanner still enforces single-host scope, SSRF protections and non-destructive request limits.
 
 ## Execution model
 `asyncio` with strict limits: one global `RateLimiter` shared by HTTP, TLS probes and DNS queries; a semaphore caps
