@@ -1,5 +1,6 @@
-# Runtime dependencies, pinned to the exact versions the test-suite was run against (CPython 3.12, Linux).
-# For hash-checked installs regenerate with: pip-compile --generate-hashes pyproject.toml -o requirements.lock
+# Exact runtime versions used by the supported installation path.
+# This file pins direct and resolved runtime packages by version, but does not yet
+# include package hashes. Do not describe it as a hash-verified lock file.
 cffi==2.1.1
 charset-normalizer==3.5.2
 cryptography==50.0.2
