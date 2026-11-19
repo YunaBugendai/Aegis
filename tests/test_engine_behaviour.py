@@ -2,7 +2,6 @@ import asyncio
 import tempfile
 import unittest
 
-from aegis.auth import ChallengeStore
 from aegis.config import ScanConfig
 from aegis.engine import Scanner
 from aegis.models import CheckStatus, Evidence, ScanStatus
@@ -19,7 +18,7 @@ def cfg(**kw):
 
 async def scan_with(modules, app=apps.hardened_app, config=None, hook=None):
     with SiteServer(app) as srv, tempfile.TemporaryDirectory() as d:
-        scanner = Scanner(config or cfg(), lab_attested=True, store=ChallengeStore(d), modules=modules)
+        scanner = Scanner(config or cfg(), modules=modules)
         if hook:
             hook(scanner)
         return await scanner.scan(srv.url("/")), srv
@@ -119,7 +118,7 @@ class Resilience(unittest.IsolatedAsyncioTestCase):
 
     async def test_operator_cancel_before_start_of_modules(self):
         with SiteServer(apps.hardened_app) as srv, tempfile.TemporaryDirectory() as d:
-            scanner = Scanner(cfg(), lab_attested=True, store=ChallengeStore(d))
+            scanner = Scanner(cfg())
             task = asyncio.create_task(scanner.scan(srv.url("/")))
             await asyncio.sleep(0)             # let it start
             scanner.cancel()
@@ -163,7 +162,7 @@ class TlsPipeline(unittest.IsolatedAsyncioTestCase):
             pair = pki.write_pem(Path(d), "s", key, cert)
             with SiteServer(apps.hardened_app, tls=pair) as srv:
                 res = StaticResolver({"site.test": ["127.0.0.1"]})
-                scanner = Scanner(cfg(), lab_attested=True, store=ChallengeStore(d), resolver=res)
+                scanner = Scanner(cfg(), resolver=res)
                 result = await scanner.scan(f"https://site.test:{srv.port}/")
         rules = {f.rule_id for f in result.findings}
         self.assertIn("AEG-TLS-005", rules)
