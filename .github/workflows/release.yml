@@ -71,6 +71,52 @@ jobs:
         run: |
           VERSION="$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
           git archive --format=zip --prefix="aegis-$VERSION/" "$GITHUB_SHA" -o "dist/aegis-$VERSION-source.zip"
+      - name: Build offline Windows installation bundle
+        shell: bash
+        run: |
+          VERSION="$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")"
+          BUNDLE="dist/aegis-$VERSION-windows"
+          mkdir -p "$BUNDLE/wheels"
+          cp dist/aegis_scanner-*.whl "$BUNDLE/wheels/"
+          cp packaging/windows/install.bat "$BUNDLE/"
+          printf '%s\\n' "$VERSION" > "$BUNDLE/VERSION.txt"
+          cat > "$BUNDLE/README.txt" <<'EOF'
+          Aegis - Windows offline installer
+
+          Requirements:
+          - Windows 10/11
+          - Python 3.11 or Python 3.12 installed with the Python Launcher (py)
+
+          Installation:
+          1. Extract this ZIP to a normal folder.
+          2. Double-click install.bat.
+          3. Open a NEW Command Prompt and run: aegis --help
+
+          The installer uses only the wheels bundled in this folder. It does not
+          download Python packages or contact an external package server.
+
+          Example:
+            aegis scan https://your-own-site.example
+
+          Only scan websites you own or have explicit permission to assess.
+          EOF
+          for target in "311 cp311" "312 cp312"; do
+            set -- $target
+            python -m pip download --only-binary=:all: --platform win_amd64 \
+              --python-version "$1" --implementation cp --abi "$2" \
+              --dest "$BUNDLE/wheels" -r requirements.txt
+          done
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+          root = Path("dist/aegis-" + __import__("tomllib").loads(Path("pyproject.toml").read_text())["project"]["version"] + "-windows")
+          output = root.parent / (root.name + ".zip")
+          with ZipFile(output, "w", ZIP_DEFLATED) as archive:
+              for item in root.rglob("*"):
+                  if item.is_file():
+                      archive.write(item, Path(root.name) / item.relative_to(root))
+          print(f"Created {output} ({output.stat().st_size} bytes)")
+          PY
       - name: Publish preview release and attach distributions
         env:
           GH_TOKEN: ${{ github.token }}
