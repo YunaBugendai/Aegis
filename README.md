@@ -11,7 +11,7 @@ pip install -r requirements.txt && pip install --no-deps -e .
 
 aegis scan https://example.com       # scan a site you own or have explicit permission to assess
 ```
-Outputs go to `./aegis-reports/`: `aegis-<id>.html|json|pdf` and a JSON-lines audit log of every network action.
+Outputs go to `./aegis-reports/<host>/<UTC timestamp>/`. Each scan gets its own folder containing `aegis-<id>.html|json|pdf` (depending on `--format`) and `aegis-audit.jsonl`, a JSON-lines record of every network action. Re-scanning the same host creates a new timestamped folder and does not overwrite earlier results.
 That directory is intentionally excluded from version control because reports and logs can contain target metadata.
 
 | Exit code | Meaning |
