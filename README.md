@@ -27,9 +27,8 @@ Useful options: `--max-urls --max-depth --rps --max-requests --concurrency --tim
 
 ### Testing your own lab / private environment
 Loopback and private addresses are refused by default (SSRF protection). For your own test environments:
-`aegis scan --lab-mode http://127.0.0.1:8080/` - an explicit attestation that is recorded in the
-report. Link-local/cloud-metadata/reserved ranges are never allowed, and lab attestation can never authorize a publicly
-routable address.
+`aegis scan --lab-mode http://127.0.0.1:8080/` - explicitly enables scanning of your own loopback/private test environment and is recorded in the
+report. It does not permit link-local, cloud-metadata or reserved addresses.
 
 ## Safety model (enforced in code, covered by tests)
 - **Operator responsibility**: Aegis does not verify site ownership or permission. Only scan sites you own or have explicit permission to assess.
