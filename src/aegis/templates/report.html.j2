@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Aegis report - {{ r.target }}</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--muted:#57606a;--card:#f6f8fa;--line:#d0d7de;--critical:#a40e26;--high:#cf222e;--medium:#bc4c00;--low:#9a6700;--informational:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--card:#161b22;--line:#30363d;--critical:#ff7b72;--high:#ff7b72;--medium:#ffa657;--low:#e3b341;--informational:#79c0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 20px 64px}h1{margin:.2em 0}h2{margin-top:2em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{text-align:center}.stat b{display:block;font-size:1.6em}
+.badge{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:0 9px;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sev-critical{color:var(--critical)}.sev-high{color:var(--high)}.sev-medium{color:var(--medium)}.sev-low{color:var(--low)}.sev-informational{color:var(--informational)}
+article.finding{border:1px solid var(--line);border-left:5px solid currentColor;border-radius:6px;padding:12px 16px;margin:14px 0;background:var(--card);break-inside:avoid}
+article.finding h4{margin:.1em 0 .4em;color:var(--fg)}dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:.6em 0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--card)}
+code,.ev{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}.ev td:first-child{width:28%;color:var(--muted)}
+.warn{border-left:5px solid var(--medium)}ul{padding-left:1.2em}@media print{body{font-size:12px}.card,article.finding{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header>
+  <p class="muted">{{ v.tool.name }} {{ v.tool.version }} &middot; Web Security Assessment Report</p>
+  <h1>{{ r.target }}</h1>
+  <p class="muted">Scan {{ r.scan_id }} &middot; {{ r.started_at.strftime('%Y-%m-%d %H:%M') }} &ndash; {{ r.finished_at.strftime('%H:%M') }} UTC &middot; Status: <b>{{ v.status_label }}</b>
+  {% if r.lab_mode %}&middot; <span class="badge sev-medium">lab mode</span>{% endif %}</p>
+</header>
+
+<h2>Executive summary</h2>
+<div class="card"><p>{{ v.summary }}</p></div>
+
+<h2>Overall security assessment</h2>
+<div class="card {% if not a.complete %}warn{% endif %}">
+  <p style="font-size:1.25em;margin:.1em 0"><b>{{ a.headline }}</b></p>
+  <ul>{% for line in a.rationale %}<li>{{ line }}</li>{% endfor %}</ul>
+  {% if a.gaps %}<p><b>Why the assessment is incomplete:</b></p><ul>{% for g in a.gaps %}<li>{{ g }}</li>{% endfor %}</ul>{% endif %}
+  <p class="muted">This is a qualitative category, not a score. It describes what Aegis could observe with non-destructive checks (see methodology and coverage limitations below) and is not a guarantee of security.</p>
+</div>
+<div class="grid">
+{% for sev, items in v.grouped %}<div class="card stat sev-{{ sev.value }}"><b>{{ items|length }}</b>{{ sev.value }}</div>{% endfor %}
+</div>
+
+<h2>Scan details</h2>
+<table>
+<tr><th>Target</th><td>{{ r.target }}</td></tr>
+<tr><th>Authorization</th><td>{{ r.authorization.method }} &mdash; {{ r.authorization.domain }} (verified {{ r.authorization.verified_at }})</td></tr>
+<tr><th>Started / finished (UTC)</th><td>{{ r.started_at.isoformat(timespec='seconds') }} / {{ r.finished_at.isoformat(timespec='seconds') }}</td></tr>
+<tr><th>Requests sent</th><td>{{ r.stats.requests_sent }} &middot; pages fetched: {{ r.stats.pages_fetched }} &middot; scripts: {{ r.stats.scripts_fetched }} &middot; fetch errors: {{ r.stats.fetch_errors }}</td></tr>
+{% if r.error %}<tr><th>Error</th><td>{{ r.error }}</td></tr>{% endif %}
+</table>
+
+<h2>Findings</h2>
+{% if not r.findings %}<div class="card">No findings were recorded by the checks that ran.</div>{% endif %}
+{% for sev, items in v.grouped %}{% if items %}
+<h3 class="sev-{{ sev.value }}">{{ sev.value|capitalize }} ({{ items|length }})</h3>
+{% for f in items %}
+<article class="finding sev-{{ sev.value }}" id="{{ f.id }}">
+  <h4>{{ f.title }}</h4>
+  <p><span class="badge">{{ f.severity.value }}</span> <span class="badge muted">confidence: {{ f.confidence.value }}</span>
+     <span class="badge muted">{{ f.finding_type.value.replace('_',' ') }}</span>
+     <span class="badge muted">{{ 'confirmed' if f.verification.value == 'confirmed' else 'needs manual verification' }}</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>{{ f.id }}</code> ({{ f.rule_id }})</dd>
+    <dt>Category</dt><dd>{{ f.category }} &middot; {{ f.module }}</dd>
+    <dt>Affected URL</dt><dd>{{ f.url }}{% if f.affected_urls %}<br><span class="muted">also: {{ f.affected_urls|join(', ') }}</span>{% endif %}</dd>
+    {% if f.component %}<dt>Component</dt><dd>{{ f.component }}</dd>{% endif %}
+    <dt>Explanation</dt><dd>{{ f.description }}</dd>
+    <dt>Potential impact</dt><dd>{{ f.impact }}</dd>
+    <dt>Remediation</dt><dd>{{ f.remediation }}</dd>
+    <dt>OWASP</dt><dd>{{ f.owasp|join('; ') }}</dd>
+    <dt>References</dt><dd>{% for ref in f.references %}{{ ref }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+  {% for e in f.evidence %}<tr><td>{{ e.label }}</td><td>{{ e.value }}</td></tr>{% endfor %}</table>
+</article>
+{% endfor %}{% endif %}{% endfor %}
+
+<h2>Checks not completed or requiring manual assessment</h2>
+<table><tr><th>Check</th><th>Status</th><th>Detail</th></tr>
+{% for c in v.not_done %}<tr><td>{{ c.name }}<br><span class="muted"><code>{{ c.check_id }}</code></span></td><td>{{ c.status.value.replace('_',' ') }}</td><td>{{ c.detail }}</td></tr>{% endfor %}</table>
+
+<h2>OWASP Top 10 coverage ({{ v.owasp_edition }})</h2>
+<table><tr><th>Category</th><th>Coverage</th><th>Findings</th><th>Notes</th></tr>
+{% for c in v.coverage %}<tr><td>{{ c.category }}</td><td>{{ c.coverage }}</td><td>{{ c.findings }}</td><td>{{ c.note }}</td></tr>{% endfor %}</table>
+
+<h2>Coverage limitations</h2>
+<ul>{% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+
+<h2>Scoring methodology</h2>
+<ul>{% for m in v.methodology %}<li>{{ m }}</li>{% endfor %}</ul>
+<table><tr><th>Severity</th><th>Meaning</th></tr>{% for s, d in v.severity_definitions %}<tr><td class="sev-{{ s.value }}">{{ s.value }}</td><td>{{ d }}</td></tr>{% endfor %}</table>
+
+<h2>Scan configuration</h2>
+<table>{% for k, val in r.config.items() %}<tr><th>{{ k }}</th><td>{{ val }}</td></tr>{% endfor %}</table>
+</main></body></html>
