@@ -75,7 +75,7 @@ class EndToEnd(unittest.TestCase):
         relative = [Path(f) for f in files]
         self.assertEqual({p.parts[0] for p in relative}, {"127.0.0.1"})
         self.assertEqual(len({p.parts[1] for p in relative}), 1)
-        self.assertRegex(relative[0].parts[1], r"^\\d{8}T\\d{12}Z$")
+        self.assertRegex(relative[0].parts[1], r"^\d{8}T\d{12}Z$")
         self.assertTrue(all(len(p.parts) == 3 for p in relative))
         self.assertIn("No significant findings", out)
         self.assertTrue(docs[".pdf"].startswith(b"%PDF"))
