@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from aegis.models import CheckRecord, CheckStatus, Evidence, FindingType, ScanResult, ScanStatus, Severity, Verification
-from aegis.reporting import render_html, render_json, render_pdf, write_reports
+from aegis.reporting import render_html, render_json, render_pdf, render_sarif, write_reports
 from aegis.rules import make_finding
 from aegis.scoring import assess
 
@@ -107,6 +107,32 @@ class JsonReport(unittest.TestCase):
     def test_round_trips_hostile_text(self):
         doc = json.loads(render_json(result([hostile_finding(i, t) for i, t in enumerate(EVIL)])))
         self.assertEqual(len(doc["findings"]), len(EVIL))
+
+
+class SarifReport(unittest.TestCase):
+    def test_sarif_has_stable_rule_and_finding_identity(self):
+        f = make_finding("AEG-TLS-010", module="transport", url="https://example.com/",
+                         evidence=[Evidence.of("HTTP response", "200 without redirect")])
+        doc = json.loads(render_sarif(result([f])))
+        self.assertEqual(doc["version"], "2.1.0")
+        self.assertEqual(len(doc["runs"]), 1)
+        run = doc["runs"][0]
+        self.assertEqual(run["tool"]["driver"]["name"], "Aegis")
+        self.assertEqual(run["tool"]["driver"]["rules"][0]["id"], f.rule_id)
+        finding = run["results"][0]
+        self.assertEqual(finding["ruleId"], f.rule_id)
+        self.assertEqual(finding["partialFingerprints"]["aegis/v1"], f.id)
+        self.assertEqual(finding["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], f.url)
+        self.assertIn("verification", finding["properties"])
+        self.assertNotIn("region", finding["locations"][0]["physicalLocation"])
+
+    def test_sarif_serializes_hostile_site_text_as_data(self):
+        f = make_finding("AEG-TLS-010", module="transport", url="https://example.com/",
+                         detail=EVIL[0], evidence=[Evidence.of("response", EVIL[0])])
+        doc = json.loads(render_sarif(result([f])))
+        payload = json.dumps(doc)
+        self.assertIn("<script>alert(1)</script>", payload)
+        self.assertEqual(doc["runs"][0]["results"][0]["level"], "warning")
 
 
 class PdfReport(unittest.TestCase):

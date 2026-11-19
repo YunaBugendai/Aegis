@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import signal
 import sys
 from datetime import UTC, datetime
@@ -10,6 +11,7 @@ from pathlib import Path
 
 from . import __version__
 from .audit import configure_logging
+from .comparison import ComparisonError, compare_reports, render_comparison_text
 from .config import ScanConfig
 from .engine import Scanner
 from .errors import AegisError, ConfigError, ScanCancelled, SSRFBlocked, TargetError
@@ -50,6 +52,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--fail-on", default="high", choices=[*_FAIL_ON, "never"],
                    help="exit with status 1 if a finding of at least this severity exists (default: high)")
     s.add_argument("--log-level", default="WARNING")
+
+    c = sub.add_parser("compare", help="compare two JSON reports from the same origin")
+    c.add_argument("baseline", type=Path, help="earlier Aegis JSON report")
+    c.add_argument("current", type=Path, help="later Aegis JSON report")
+    c.add_argument("--format", choices=("text", "json"), default="text")
+    c.add_argument("--output", type=Path, help="write comparison to this file instead of stdout")
 
     sub.add_parser("modules", help="list detection modules")
     sub.add_parser("rules", help="list every finding rule")
@@ -140,10 +148,40 @@ def cmd_scan(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_compare(a: argparse.Namespace) -> int:
+    try:
+        comparison = compare_reports(a.baseline, a.current)
+    except ComparisonError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    rendered = (json.dumps(comparison, indent=2, ensure_ascii=False) + "\n"
+                if a.format == "json" else render_comparison_text(comparison) + "\n")
+    if a.output is None:
+        print(rendered, end="")
+        return EXIT_OK
+    try:
+        output_path = a.output.resolve()
+        if output_path in {a.baseline.resolve(), a.current.resolve()}:
+            raise OSError("output path must not overwrite either input report")
+        a.output.parent.mkdir(parents=True, exist_ok=True)
+        a.output.write_text(rendered, encoding="utf-8")
+        try:
+            a.output.chmod(0o600)
+        except OSError:
+            pass
+    except OSError as exc:
+        print(f"error: cannot write comparison report: {exc}", file=sys.stderr)
+        return EXIT_SCAN_ERROR
+    print(f"Comparison ({a.format}): {a.output}")
+    return EXIT_OK
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "scan":
         return cmd_scan(args)
+    if args.command == "compare":
+        return cmd_compare(args)
     if args.command == "modules":
         for mid, cls in discover_modules().items():
             print(f"{mid:14} {cls.name} - {cls.description}")

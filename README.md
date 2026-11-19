@@ -32,7 +32,16 @@ That directory is intentionally excluded from version control because reports an
 | 130 | cancelled / timed out (partial report is still written) |
 
 Useful options: `--max-urls --max-depth --rps --max-requests --concurrency --timeout --modules --skip-modules --no-probes
---no-robots --dns-server --ca-file --format html,json,pdf --fail-on`. Also `aegis modules`, `aegis rules`.
+--no-robots --dns-server --ca-file --format html,json,pdf,sarif --fail-on`. Also `aegis modules`, `aegis rules`.
+
+Compare two JSON reports from the same origin to track remediation:
+```bash
+aegis compare aegis-reports/example.com/older/aegis-old.json aegis-reports/example.com/newer/aegis-new.json
+aegis compare older.json newer.json --format json --output comparison.json
+``
+The comparison reports new, resolved, persistent and severity/confidence/verification-changed findings. A finding absent
+from the newer scan is described as no longer observed, not proven fixed. SARIF 2.1.0 output can be selected with
+`--format sarif` for CI/security dashboard ingestion.
 
 ### Testing your own lab / private environment
 Loopback and private addresses are refused by default (SSRF protection). For your own test environments:

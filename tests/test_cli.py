@@ -71,7 +71,7 @@ class EndToEnd(unittest.TestCase):
     def test_clean_site_exits_zero_and_writes_all_artifacts(self):
         code, out, err, files, docs = self.run_scan(apps.hardened_app)
         self.assertEqual(code, 0, err)
-        self.assertEqual({Path(f).suffix for f in files}, {".html", ".json", ".pdf", ".jsonl"})
+        self.assertEqual({Path(f).suffix for f in files}, {".html", ".json", ".pdf", ".sarif", ".jsonl"})
         relative = [Path(f) for f in files]
         self.assertEqual({p.parts[0] for p in relative}, {"127.0.0.1"})
         self.assertEqual(len({p.parts[1] for p in relative}), 1)
@@ -80,6 +80,9 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("No significant findings", out)
         self.assertTrue(docs[".pdf"].startswith(b"%PDF"))
         report = json.loads(docs[".json"])
+        sarif = json.loads(docs[".sarif"])
+        self.assertEqual(sarif["version"], "2.1.0")
+        self.assertEqual(sarif["runs"][0]["tool"]["driver"]["name"], "Aegis")
         self.assertEqual(report["scan"]["status"], "completed")
         self.assertTrue(any(json.loads(l)["event"] == "scan_start" for l in docs[".jsonl"].decode().splitlines()))
 
@@ -102,6 +105,30 @@ class EndToEnd(unittest.TestCase):
             code, out, err = cli("scan", "--output-dir", d, "--lab-mode", "--format", "json", f"http://127.0.0.1:{port}/")
         self.assertEqual(code, 3)
         self.assertIn("failed", out)
+
+
+class CompareCommand(unittest.TestCase):
+    def test_compare_command_emits_json_and_prevents_input_overwrite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline = root / "baseline.json"
+            current = root / "current.json"
+            baseline.write_text(json.dumps({
+                "schema_version": "1.0",
+                "scan": {"id": "old", "target": "https://example.com/", "status": "completed"},
+                "findings": [],
+            }), encoding="utf-8")
+            current.write_text(json.dumps({
+                "schema_version": "1.0",
+                "scan": {"id": "new", "target": "https://example.com/", "status": "completed"},
+                "findings": [],
+            }), encoding="utf-8")
+            code, out, err = cli("compare", str(baseline), str(current), "--format", "json")
+            self.assertEqual(code, 0, err)
+            self.assertEqual(json.loads(out)["summary"]["new"], 0)
+            code, _, err = cli("compare", str(baseline), str(current), "--output", str(baseline))
+            self.assertEqual(code, 3)
+            self.assertIn("must not overwrite", err)
 
 
 if __name__ == "__main__":

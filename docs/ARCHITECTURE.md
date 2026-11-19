@@ -10,7 +10,7 @@
                       |
                  modules/*  (transport, http_headers, cookies, cors, dns, exposure, frontend)
                       |
- rules.py (catalogue) -> models.Finding -> normalize.dedupe -> scoring.assess -> reporting/* (JSON, HTML, PDF)
+ rules.py (catalogue) -> models.Finding -> normalize.dedupe -> scoring.assess -> reporting/* (JSON, HTML, PDF, SARIF)
 ```
 
 ## Layers and responsibilities
@@ -25,7 +25,7 @@
 | Detection | `modules/` | Independent; emit findings through the rule catalogue. Auto-discovered. |
 | Normalisation | `normalize.py`, `models.py` | Stable IDs (hash of rule+component+scope), merge by fingerprint. |
 | Risk assessment | `scoring.py` | Qualitative; rules documented in METHODOLOGY.md. |
-| Reporting | `reporting/` | JSON (machine), HTML (Jinja2, autoescape, CSP), PDF (reportlab, escaping + length caps). |
+| Reporting | `reporting/` | JSON, HTML (Jinja2 autoescape + CSP), PDF, SARIF 2.1.0; all written owner-only. |
 | Config / logging | `config.py`, `audit.py` | Hard ceilings reject (not clamp). Audit log is JSON-lines, one event per network action. |
 
 ## Operator responsibility
@@ -58,3 +58,13 @@ class MyCheck(DetectionModule):
 3. Done: discovery imports it; `--modules my_check` / `--skip-modules my_check` work. External packages can expose modules
 through the `aegis.modules` entry-point group. Requests must go through `ctx.client` (never a raw socket/HTTP library) so
 scope, SSRF, rate and budget rules apply. Test it with `tests/support/helpers.py` (`fake_ctx`, `html_page`, `StubClient`).
+
+
+## Report comparison and CI integration
+
+`aegis compare baseline.json current.json` compares two Aegis JSON reports without making network
+requests. Reports must describe the same scheme/host/port. Stable finding IDs are grouped as new,
+no longer observed, persistent, or metadata-changed. "No longer observed" is deliberately not
+called "fixed": a changed crawl, incomplete scan, or changed application behaviour can make a
+finding disappear. SARIF 2.1.0 export is available through `--format sarif`; findings are mapped
+to rule IDs, severity levels, URL locations, stable fingerprints, evidence and remediation metadata.
