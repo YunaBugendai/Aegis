@@ -56,8 +56,7 @@ class ScanConfig:
     dns_servers: tuple[str, ...] = ()
     dns_timeout: float = 3.0
     dkim_selectors: tuple[str, ...] = DEFAULT_DKIM_SELECTORS
-    user_agent: str = field(default=f"Aegis-Scanner/{__version__} (authorized security assessment)")
-    state_dir: str | None = None
+    user_agent: str = field(default=f"Aegis-Scanner/{__version__} (non-destructive security assessment)")
 
     def __post_init__(self) -> None:
         positive = (
@@ -88,6 +87,5 @@ class ScanConfig:
                 d[key] = sorted(d[key])
         d["dkim_selectors"] = list(self.dkim_selectors)
         d["dns_servers"] = list(self.dns_servers)
-        d.pop("state_dir", None)
         d.pop("ca_file", None)
         return d
