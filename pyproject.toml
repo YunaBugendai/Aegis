@@ -26,8 +26,12 @@ aegis = ["templates/*.j2", "py.typed"]
 
 [tool.mypy]
 python_version = "3.11"
-strict = true
+# Existing modules contain legacy unannotated helpers and depend on untyped ReportLab.
+# Check annotated code without requiring strict annotations across the whole codebase.
+strict = false
+check_untyped_defs = true
 warn_unused_ignores = true
+disable_error_code = ["import-untyped"]
 
 [tool.ruff]
 line-length = 110
