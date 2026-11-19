@@ -57,6 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("baseline", type=Path, help="earlier Aegis JSON report")
     c.add_argument("current", type=Path, help="later Aegis JSON report")
     c.add_argument("--format", choices=("text", "json"), default="text")
+    c.add_argument("--fail-on", default="high", choices=[*_FAIL_ON, "never"],
+                   help="exit with status 1 when a new finding reaches this severity (default: high)")
     c.add_argument("--output", type=Path, help="write comparison to this file instead of stdout")
 
     sub.add_parser("modules", help="list detection modules")
@@ -156,9 +158,13 @@ def cmd_compare(a: argparse.Namespace) -> int:
         return EXIT_USAGE
     rendered = (json.dumps(comparison, indent=2, ensure_ascii=False) + "\n"
                 if a.format == "json" else render_comparison_text(comparison) + "\n")
+    gate_failed = a.fail_on != "never" and any(
+        Severity(item["severity"]).rank >= _FAIL_ON[a.fail_on].rank
+        for item in comparison["new_findings"]
+    )
     if a.output is None:
         print(rendered, end="")
-        return EXIT_OK
+        return EXIT_FINDINGS if gate_failed else EXIT_OK
     try:
         output_path = a.output.resolve()
         if output_path in {a.baseline.resolve(), a.current.resolve()}:
@@ -173,7 +179,7 @@ def cmd_compare(a: argparse.Namespace) -> int:
         print(f"error: cannot write comparison report: {exc}", file=sys.stderr)
         return EXIT_SCAN_ERROR
     print(f"Comparison ({a.format}): {a.output}")
-    return EXIT_OK
+    return EXIT_FINDINGS if gate_failed else EXIT_OK
 
 
 def main(argv: list[str] | None = None) -> int:

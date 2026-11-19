@@ -115,6 +115,7 @@ class SarifReport(unittest.TestCase):
                          evidence=[Evidence.of("HTTP response", "200 without redirect")])
         doc = json.loads(render_sarif(result([f])))
         self.assertEqual(doc["version"], "2.1.0")
+        self.assertTrue(doc["runs"][0]["invocations"][0]["executionSuccessful"])
         self.assertEqual(len(doc["runs"]), 1)
         run = doc["runs"][0]
         self.assertEqual(run["tool"]["driver"]["name"], "Aegis")
@@ -126,6 +127,11 @@ class SarifReport(unittest.TestCase):
         self.assertIn("verification", finding["properties"])
         self.assertNotIn("region", finding["locations"][0]["physicalLocation"])
 
+    def test_incomplete_scan_is_marked_unsuccessful_in_sarif(self):
+        doc = json.loads(render_sarif(result(status=ScanStatus.INCOMPLETE)))
+        self.assertFalse(doc["runs"][0]["invocations"][0]["executionSuccessful"])
+        self.assertEqual(doc["runs"][0]["invocations"][0]["properties"]["aegisStatus"], "completed_with_gaps")
+
     def test_sarif_serializes_hostile_site_text_as_data(self):
         f = make_finding("AEG-TLS-010", module="transport", url="https://example.com/",
                          detail=EVIL[0], evidence=[Evidence.of("response", EVIL[0])])
@@ -133,6 +139,7 @@ class SarifReport(unittest.TestCase):
         payload = json.dumps(doc)
         self.assertIn("<script>alert(1)</script>", payload)
         self.assertEqual(doc["runs"][0]["results"][0]["level"], "warning")
+        self.assertTrue(doc["runs"][0]["invocations"][0]["executionSuccessful"])
 
 
 class PdfReport(unittest.TestCase):

@@ -108,6 +108,28 @@ class EndToEnd(unittest.TestCase):
 
 
 class CompareCommand(unittest.TestCase):
+    def test_compare_gate_fails_for_new_high_findings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            baseline = root / "baseline.json"
+            current = root / "current.json"
+            baseline.write_text(json.dumps({
+                "schema_version": "1.0",
+                "scan": {"id": "old", "target": "https://example.com/", "status": "completed"},
+                "findings": [],
+            }), encoding="utf-8")
+            current.write_text(json.dumps({
+                "schema_version": "1.0",
+                "scan": {"id": "new", "target": "https://example.com/", "status": "completed"},
+                "findings": [{
+                    "id": "F-new", "title": "New high finding", "severity": "high",
+                    "confidence": "high", "verification": "confirmed",
+                }],
+            }), encoding="utf-8")
+            code, _, err = cli("compare", str(baseline), str(current))
+            self.assertEqual(code, 1, err)
+            self.assertEqual(cli("compare", str(baseline), str(current), "--fail-on", "never")[0], 0)
+
     def test_compare_command_emits_json_and_prevents_input_overwrite(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

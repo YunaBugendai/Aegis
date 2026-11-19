@@ -79,6 +79,12 @@ def render_sarif(result: ScanResult) -> str:
                 },
             },
             "results": results,
+            "invocations": [{
+                "executionSuccessful": result.status.value == "completed",
+                "startTimeUtc": result.started_at.isoformat(),
+                "endTimeUtc": result.finished_at.isoformat(),
+                "properties": {"aegisStatus": result.status.value},
+            }],
             "properties": {
                 "aegisScanId": result.scan_id,
                 "target": result.target,
