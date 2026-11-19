@@ -63,14 +63,20 @@ class EndToEnd(unittest.TestCase):
     def run_scan(self, app, *extra):
         with SiteServer(app) as srv, tempfile.TemporaryDirectory() as d:
             code, out, err = cli("scan", "--output-dir", d, "--lab-mode", "--rps", "20", *extra, srv.url("/"))
-            files = sorted(p.name for p in Path(d).iterdir())
-            docs = {p.suffix: p.read_bytes() for p in Path(d).iterdir()}
+            artifacts = sorted(p for p in Path(d).rglob("*") if p.is_file())
+            files = [p.relative_to(d).as_posix() for p in artifacts]
+            docs = {p.suffix: p.read_bytes() for p in artifacts}
         return code, out, err, files, docs
 
     def test_clean_site_exits_zero_and_writes_all_artifacts(self):
         code, out, err, files, docs = self.run_scan(apps.hardened_app)
         self.assertEqual(code, 0, err)
         self.assertEqual({Path(f).suffix for f in files}, {".html", ".json", ".pdf", ".jsonl"})
+        relative = [Path(f) for f in files]
+        self.assertEqual({p.parts[0] for p in relative}, {"127.0.0.1"})
+        self.assertEqual(len({p.parts[1] for p in relative}), 1)
+        self.assertRegex(relative[0].parts[1], r"^\\d{8}T\\d{12}Z$")
+        self.assertTrue(all(len(p.parts) == 3 for p in relative))
         self.assertIn("No significant findings", out)
         self.assertTrue(docs[".pdf"].startswith(b"%PDF"))
         report = json.loads(docs[".json"])
