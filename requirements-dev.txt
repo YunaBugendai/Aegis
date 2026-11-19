@@ -1,0 +1,3 @@
+-r requirements.txt
+# Optional: lets the PDF tests extract text and check content (tests skip the text assertions without it).
+pypdf==5.9.0

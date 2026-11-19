@@ -1,0 +1,10 @@
+# Runtime dependencies, pinned to the exact versions the test-suite was run against (CPython 3.12, Linux).
+# For hash-checked installs regenerate with: pip-compile --generate-hashes pyproject.toml -o requirements.lock
+cffi==2.1.1
+charset-normalizer==3.5.2
+cryptography==50.0.2
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+pillow==13.0.0
+pycparser==3.11
+reportlab==5.0.1
