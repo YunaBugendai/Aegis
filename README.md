@@ -1,8 +1,7 @@
 # Aegis - non-destructive web security assessment
 
 Aegis assesses a website **you are authorized to test** using passive inspection and a small number of controlled,
-non-destructive requests (GET/HEAD/OPTIONS only). It produces evidence-based findings and honest reports (HTML, JSON,
-PDF) that state what was and was not checked. It never claims to find every vulnerability, never exploits anything, and
+non-destructive requests (GET/HEAD/OPTIONS only). It produces evidence-based findings and honest reports (HTML, JSON, PDF and SARIF 2.1.0) that state what was and was not checked. It never claims to find every vulnerability, never exploits anything, and
 never uses a credential it discovers.
 
 ## Windows release package
@@ -20,7 +19,7 @@ pip install -r requirements.txt && pip install --no-deps -e .
 
 aegis scan https://example.com       # scan a site you own or have explicit permission to assess
 ```
-Outputs go to `./aegis-reports/<host>/<UTC timestamp>/`. Each scan gets its own folder containing `aegis-<id>.html|json|pdf` (depending on `--format`) and `aegis-audit.jsonl`, a JSON-lines record of every network action. Re-scanning the same host creates a new timestamped folder and does not overwrite earlier results.
+Outputs go to `./aegis-reports/<host>/<UTC timestamp>/`. Each scan gets its own folder containing `aegis-<id>.html|json|pdf|sarif` (depending on `--format`) and `aegis-audit.jsonl`, a JSON-lines record of every network action. Re-scanning the same host creates a new timestamped folder and does not overwrite earlier results.
 That directory is intentionally excluded from version control because reports and logs can contain target metadata.
 
 | Exit code | Meaning |
@@ -32,7 +31,16 @@ That directory is intentionally excluded from version control because reports an
 | 130 | cancelled / timed out (partial report is still written) |
 
 Useful options: `--max-urls --max-depth --rps --max-requests --concurrency --timeout --modules --skip-modules --no-probes
---no-robots --dns-server --ca-file --format html,json,pdf --fail-on`. Also `aegis modules`, `aegis rules`.
+--no-robots --dns-server --ca-file --format html,json,pdf,sarif --fail-on`. Also `aegis modules`, `aegis rules`.
+
+Compare two JSON reports from the same origin to track remediation:
+```bash
+aegis compare aegis-reports/example.com/older/aegis-old.json aegis-reports/example.com/newer/aegis-new.json
+aegis compare older.json newer.json --format json --output comparison.json --fail-on high
+```
+The comparison reports new, resolved, persistent and severity/confidence/verification-changed findings. By default, it exits with code 1 when a new High or Critical finding appears; use `--fail-on never` to disable the gate. A finding absent
+from the newer scan is described as no longer observed, not proven fixed. SARIF 2.1.0 output can be selected with
+`--format sarif` for CI/security dashboard ingestion.
 
 ### Testing your own lab / private environment
 Loopback and private addresses are refused by default (SSRF protection). For your own test environments:

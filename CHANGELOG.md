@@ -1,5 +1,12 @@
 # Aegis release notes
 
+## Unreleased
+
+- Add SARIF 2.1.0 output for CI and security-dashboard ingestion.
+- Add offline report comparison for new, no-longer-observed, persistent and metadata-changed findings.
+- Keep comparison scoped to the same origin and explicitly avoid claiming that an absent finding is fixed.
+
+
 ## v0.1.0 — Preview
 
 First preview release of Aegis, a non-destructive web security assessment CLI.
