@@ -1,5 +1,6 @@
-"""Scan engine: validates the target, verifies authorization, then runs the pipeline.
+"""Scan engine: validates the target, applies network safety policy, then runs the pipeline.
 
+Aegis does not verify ownership or permission; that remains the operator's responsibility.
 The engine knows nothing about the user interface; the CLI (or any other front-end) only calls
 ``Scanner.scan`` and renders the returned ``ScanResult``.
 """
@@ -13,7 +14,6 @@ from pathlib import Path
 
 from . import owasp
 from .audit import AuditLog
-from .auth import AuthMethod, AuthorizationVerifier, ChallengeStore
 from .cancel import CancelToken
 from .config import ScanConfig
 from .context import ScanContext
@@ -42,8 +42,9 @@ STATIC_LIMITATIONS = (
     "TLS observations are made from the scanner's network position; CDNs or load balancers may present other configurations elsewhere.",
     "DNS results come from the configured recursive resolver. DNSSEC is checked for presence only (no signature validation) "
     "and DKIM selectors cannot be enumerated, so only common selector names were tried.",
-    "Certificate Transparency queries and subdomain enumeration are not performed. Only the explicitly authorized host is assessed.",
+    "Certificate Transparency queries and subdomain enumeration are not performed. Only the explicitly supplied host is assessed.",
     "Only HTTP/1.1 is spoken. HTTP/2 and HTTP/3 specific issues, WAF behaviour and rate-limit-triggered content changes are not assessed.",
+    "Aegis does not verify target ownership or permission. Only scan systems you own or have explicit permission to assess.",
     "A report without findings is not proof that the target is secure.",
 )
 
@@ -56,13 +57,11 @@ class Scanner:
     """Single-use scan runner (one ``scan`` call per instance)."""
 
     def __init__(self, config: ScanConfig | None = None, *, resolver: Resolver | None = None,
-                 dns: DnsResolver | None = None, store: ChallengeStore | None = None, lab_attested: bool = False,
-                 audit_path: Path | None = None, modules: list[type[DetectionModule]] | None = None) -> None:
+                 dns: DnsResolver | None = None, audit_path: Path | None = None,
+                 modules: list[type[DetectionModule]] | None = None) -> None:
         self.config = config or ScanConfig()
         self._resolver = resolver
         self._dns = dns
-        self.store = store or ChallengeStore(self.config.state_dir)
-        self.lab_attested = lab_attested
         self.audit_path = audit_path
         self._module_classes = modules
         self.cancel_token = CancelToken()
@@ -84,7 +83,7 @@ class Scanner:
                                     limiter=limiter)
             scan_id = uuid.uuid4().hex[:12]
             audit.record("scan_start", scan_id=scan_id, target=target.url, lab_mode=cfg.lab_mode,
-                         config=cfg.to_public_dict())
+                         ownership_verified=False, config=cfg.to_public_dict())
             try:
                 await policy.resolve_validated(target.host, target.port, client.resolver)
             except SSRFBlocked as exc:
@@ -94,13 +93,11 @@ class Scanner:
                 raise TargetError(f"cannot resolve {target.host}: {exc}") from exc
 
             dns = self._make_dns(limiter, audit)
-            verifier = AuthorizationVerifier(cfg, self.store, audit, dns=dns, resolver=client.resolver,
-                                             lab_attested=self.lab_attested)
-            auth = await verifier.verify(target, client)        # raises AuthorizationError: nothing else runs
-
+            audit.record("ownership_verification", status="not_performed",
+                         note="operator is responsible for ensuring permission to scan this target")
             ctx = ScanContext(config=cfg, target=target, scope=scope, client=client, audit=audit,
-                              cancel=self.cancel_token, auth=auth, dns=dns,
-                              dns_domain=None if auth.method == AuthMethod.LAB_ATTESTATION else auth.domain)
+                              cancel=self.cancel_token, dns=dns,
+                              dns_domain=None if cfg.lab_mode or target.is_ip_literal else target.host)
             status, error = ScanStatus.COMPLETED, None
             try:
                 await asyncio.wait_for(self._pipeline(ctx, policy, limiter), cfg.scan_timeout)
@@ -185,7 +182,9 @@ class Scanner:
         checks: list[CheckRecord] = sorted(ctx.checks, key=lambda c: (c.module, c.check_id))
         return ScanResult(
             scan_id=scan_id, target=ctx.target.url, status=status, started_at=started, finished_at=_now(),
-            config=self.config.to_public_dict(), authorization=ctx.auth.to_dict(),
+            config=self.config.to_public_dict(),
+            authorization={"method": "not_verified", "domain": ctx.target.host, "verified_at": None,
+                           "detail": "Aegis does not verify ownership; operator is responsible for permission."},
             findings=dedupe(ctx.findings), checks=checks,
             limitations=[*STATIC_LIMITATIONS, *ctx.limitations],
             stats={"requests_sent": ctx.client.requests_made, "pages_fetched": len(ctx.pages),

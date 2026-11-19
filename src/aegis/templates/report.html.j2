@@ -47,7 +47,7 @@ code,.ev{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 <h2>Scan details</h2>
 <table>
 <tr><th>Target</th><td>{{ r.target }}</td></tr>
-<tr><th>Authorization</th><td>{{ r.authorization.method }} &mdash; {{ r.authorization.domain }} (verified {{ r.authorization.verified_at }})</td></tr>
+<tr><th>Permission</th><td>Not verified by Aegis. The operator is responsible for having permission to scan {{ r.authorization.domain }}.</td></tr>
 <tr><th>Started / finished (UTC)</th><td>{{ r.started_at.isoformat(timespec='seconds') }} / {{ r.finished_at.isoformat(timespec='seconds') }}</td></tr>
 <tr><th>Requests sent</th><td>{{ r.stats.requests_sent }} &middot; pages fetched: {{ r.stats.pages_fetched }} &middot; scripts: {{ r.stats.scripts_fetched }} &middot; fetch errors: {{ r.stats.fetch_errors }}</td></tr>
 {% if r.error %}<tr><th>Error</th><td>{{ r.error }}</td></tr>{% endif %}

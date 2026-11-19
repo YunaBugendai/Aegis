@@ -7,7 +7,7 @@ _AWS = "AKIAABCDEFGHIJKLMNOP"
 _STRIPE = "sk_live_a1B2c3D4e5F6g7H8i9J0k1L2"
 ENV_SECRET = "Sup3rS3cretPass9"
 
-VULN_INDEX = f"""<!doctype html><html><head><title>Vulnerable demo</title>
+VULN_INDEX = """<!doctype html><html><head><title>Vulnerable demo</title>
 <script src="/static/jquery-1.12.4.min.js"></script>
 <script src="/static/app.js"></script>
 <script src="https://cdn.thirdparty.test/lib.js"></script>

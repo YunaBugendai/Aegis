@@ -1,4 +1,3 @@
-import gzip
 import unittest
 
 from aegis.models import Severity

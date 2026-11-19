@@ -24,9 +24,6 @@ def make_client(target_url: str, *, lab: bool = True, resolver=None, cancel: Can
 # ---------------------------------------------------------------------------------------------
 # Offline fixtures for module unit tests (no sockets involved)
 # ---------------------------------------------------------------------------------------------
-from datetime import UTC, datetime  # noqa: E402
-
-from aegis.auth import AuthMethod, AuthorizationRecord  # noqa: E402
 from aegis.context import ScanContext  # noqa: E402
 from aegis.httpclient import Headers, HttpResponse  # noqa: E402
 from aegis.pages import Page, parse_html  # noqa: E402
@@ -54,9 +51,8 @@ def fake_ctx(url="https://example.com/", *, pages=(), responses=(), tls=None, cl
     target = parse_target(url)
     config = client.config if client is not None and hasattr(client, "config") else ScanConfig(**cfg)
     client = client or SafeHttpClient(config, target.scope(), NetworkPolicy(), AuditLog(), resolver=StaticResolver({}))
-    auth = AuthorizationRecord(target.host, AuthMethod.DNS_TXT, datetime.now(UTC), "test")
     ctx = ScanContext(config=config, target=target, scope=target.scope(), client=client, audit=client.audit,
-                      cancel=client.cancel, auth=auth, dns=dns, dns_domain=dns_domain, tls=tls)
+                      cancel=client.cancel, dns=dns, dns_domain=dns_domain, tls=tls)
     for p in pages:
         ctx.pages.append(p)
         ctx.responses.append(p.response)

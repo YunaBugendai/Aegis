@@ -58,8 +58,8 @@ def build_view(result: ScanResult) -> dict[str, Any]:
     parts = [f"{sev_counts[s.value]} {s.value}" for s in SEVERITY_ORDER if sev_counts[s.value]]
     summary = (
         f"{TOOL_NAME} assessed {result.target} between {result.started_at:%Y-%m-%d %H:%M} and "
-        f"{result.finished_at:%H:%M} UTC using non-destructive checks only, after verifying authorization "
-        f"({result.authorization['method'].replace('_', ' ')} for {result.authorization['domain']}). "
+        f"{result.finished_at:%H:%M} UTC using non-destructive checks only. Aegis did not verify ownership or permission; "
+        f"the operator is responsible for ensuring permission to scan {result.authorization['domain']}. "
         f"Scan status: {_status_label(result.status).lower()}. "
         + (f"{len(result.findings)} finding(s) were recorded ({', '.join(parts)}); " if result.findings
            else "No findings were recorded; ")

@@ -14,10 +14,6 @@ class TargetError(AegisError):
     """The supplied target could not be parsed or is not acceptable."""
 
 
-class AuthorizationError(AegisError):
-    """Ownership/authorization of the target could not be established."""
-
-
 class ScopeViolation(AegisError):
     """A request would leave the authorized scope."""
 

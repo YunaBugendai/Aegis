@@ -155,6 +155,8 @@ class _PinnedHTTPConnection(_HoldCloseMixin, http.client.HTTPConnection):
         self._ips = ips
 
     def connect(self) -> None:
+        # The scanner always supplies a finite connect timeout in ScanConfig.
+        assert self.timeout is not None
         self.sock = _connect_any(self._ips, self.port, self.timeout)
 
 
@@ -165,6 +167,8 @@ class _PinnedHTTPSConnection(_HoldCloseMixin, http.client.HTTPSConnection):
         self._ctx = ctx
 
     def connect(self) -> None:
+        # The scanner always supplies a finite connect timeout in ScanConfig.
+        assert self.timeout is not None
         raw = _connect_any(self._ips, self.port, self.timeout)
         try:
             self.sock = self._ctx.wrap_socket(raw, server_hostname=self.host)

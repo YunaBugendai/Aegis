@@ -116,7 +116,7 @@ def _render(result: ScanResult) -> bytes:
     ct.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#d0d7de")), ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold")]))
     s += [Spacer(1, 6), ct, Paragraph("Scan details", st["h2"]), _kv_table([
-        ("Authorization", f"{result.authorization['method']} - {result.authorization['domain']} (verified {result.authorization['verified_at']})"),
+        ("Permission", f"Not verified by Aegis; operator must have permission to scan {result.authorization['domain']}."),
         ("Started / finished", f"{result.started_at.isoformat(timespec='seconds')} / {result.finished_at.isoformat(timespec='seconds')}"),
         ("Requests sent", f"{result.stats.get('requests_sent')} (pages {result.stats.get('pages_fetched')}, scripts {result.stats.get('scripts_fetched')}, "
                           f"fetch errors {result.stats.get('fetch_errors')})"),
