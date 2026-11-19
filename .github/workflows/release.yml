@@ -84,7 +84,6 @@ jobs:
           Aegis - Windows offline installer
 
           Requirements:
-          - Windows 10/11
           - Windows 10/11 x64
           - 64-bit Python 3.11, 3.12, 3.13 or 3.14
 

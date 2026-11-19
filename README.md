@@ -8,7 +8,7 @@ never uses a credential it discovers.
 
 The GitHub Release includes `aegis-<version>-windows.zip`, an offline Windows installation/update bundle.
 Extract it and double-click `install.bat`. The PowerShell wizard detects 64-bit Python 3.11–3.14, creates
-Aegis's private `%LOCALAPPDATA%\\Aegis\\.venv`, and installs bundled wheels without requiring admin rights
+Aegis's private `%LOCALAPPDATA%\Aegis\.venv`, and installs bundled wheels without requiring admin rights
 or downloading packages. Open a new Command Prompt and run `aegis --help`. For later releases, download the new
 Windows bundle and run the same wizard again; it replaces only `.venv` and preserves reports and other files.
 
@@ -94,12 +94,7 @@ plan and status: `docs/IMPLEMENTATION_PLAN.md`. Tests use intentionally vulnerab
 loopback, mock TLS/DNS servers and malformed-response servers; **no test contacts a real host**.
 
 ## Verification status (please read)
-The existing test suite was previously run on CPython 3.12 / OpenSSL 3.0.13 / Linux against local fixtures. This change
-adds CI coverage for CPython 3.11 and 3.12 plus mandatory Ruff/mypy checks, but those checks are not verified until the
-workflow completes successfully. The project has not been validated against real internet hosts (by design), a real
-recursive DNS resolver, or browser rendering of the HTML report. The built-in library advisory snapshot was curated
-without network access - verify each cited CVE before relying on it. `requirements.txt` and `requirements-dev.txt`
-pin package versions, but they do not yet enforce hashes. See `docs/IMPLEMENTATION_PLAN.md` section 7.
+CI now covers CPython 3.11, 3.12, 3.13 and 3.14, including Windows installer/update smoke tests. The checks must complete successfully before a release is created. The project has not been validated against real internet hosts (by design), a real recursive DNS resolver, or browser rendering of the HTML report. The built-in library advisory snapshot is limited; verify each cited CVE before relying on it. `requirements.txt` and `requirements-dev.txt` pin package versions but do not yet enforce hashes. See `docs/IMPLEMENTATION_PLAN.md` section 7.
 
 ## Known limitations
 No injection/authentication/access-control testing, no JavaScript execution, no authenticated scanning, no Certificate

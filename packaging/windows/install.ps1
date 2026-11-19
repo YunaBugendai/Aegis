@@ -26,11 +26,11 @@ function Write-Status {
 function Test-PythonCandidate {
     param([string]$Candidate)
     if ([string]::IsNullOrWhiteSpace($Candidate) -or -not (Test-Path -LiteralPath $Candidate)) { return $null }
-    $probeCode = "import sys,struct; print('%s|%s|%s' % (sys.version_info[0], sys.version_info[1], struct.calcsize('P') * 8))"
+    $probeCode = "import sys,struct; gil = (not hasattr(sys, '_is_gil_enabled')) or sys._is_gil_enabled(); print('%s|%s|%s|%s' % (sys.version_info[0], sys.version_info[1], struct.calcsize('P') * 8, 'gil' if gil else 'nogil'))"
     $probe = & $Candidate -c $probeCode 2>$null
     if ($LASTEXITCODE -ne 0 -or -not $probe) { return $null }
     $parts = "$probe".Trim().Split("|")
-    if ($parts.Count -ne 3 -or $parts[0] -ne "3") { return $null }
+    if ($parts.Count -ne 4 -or $parts[0] -ne "3" -or $parts[3] -ne "gil") { return $null }
     $minor = 0
     $bits = 0
     if (-not [int]::TryParse($parts[1], [ref]$minor) -or -not [int]::TryParse($parts[2], [ref]$bits)) { return $null }
@@ -86,6 +86,11 @@ function Ensure-UserPath {
     }
     [Environment]::SetEnvironmentVariable("Path", ((@($target) + $entries) -join ";"), "User")
     $env:Path = $target + ";" + $env:Path
+    try {
+        Add-Type -Namespace AegisEnvironment -Name NativeMethods -MemberDefinition '[System.Runtime.InteropServices.DllImport("user32.dll", SetLastError=true, CharSet=System.Runtime.InteropServices.CharSet.Auto)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);' -ErrorAction SilentlyContinue
+        $result = [UIntPtr]::Zero
+        [AegisEnvironment.NativeMethods]::SendMessageTimeout([IntPtr]0xffff, 0x001A, [UIntPtr]::Zero, "Environment", 2, 5000, [ref]$result) | Out-Null
+    } catch { Write-Status "PATH was saved; sign out and back in if new terminals do not see it." }
 }
 
 function Remove-LegacyUserInstall {
@@ -145,10 +150,10 @@ if not exist "%AEGIS_PYTHON%" (
 "%AEGIS_PYTHON%" -m aegis %*
 exit /b %ERRORLEVEL%
 '@
-        [System.IO.File]::WriteAllText($shimPath, $shim, (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::WriteAllText($shimPath, $shim, ([System.Text.UTF8Encoding]::new($false)))
         Ensure-UserPath -Directory $binPath
         Remove-LegacyUserInstall -BasePython $python.Path
-        [System.IO.File]::WriteAllText((Join-Path $InstallRoot "VERSION.txt"), $script:Version + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::WriteAllText((Join-Path $InstallRoot "VERSION.txt"), $script:Version + [Environment]::NewLine, ([System.Text.UTF8Encoding]::new($false)))
 
         if ($backupPath -and (Test-Path -LiteralPath $backupPath)) {
             try { Remove-Item -LiteralPath $backupPath -Recurse -Force }
