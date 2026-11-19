@@ -1,0 +1,2616 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "Aegis",
+    "version": "0.1.0"
+  },
+  "scan": {
+    "id": "2c6e0b6163a8",
+    "target": "http://127.0.0.1:43771/",
+    "status": "completed",
+    "error": null,
+    "started_at": "2026-11-19T11:05:57.688224+00:00",
+    "finished_at": "2026-11-19T11:06:00.641139+00:00",
+    "lab_mode": true,
+    "authorization": {
+      "domain": "127.0.0.1",
+      "method": "lab_attestation",
+      "verified_at": "2026-11-19T11:05:57+00:00",
+      "detail": "operator attested authorization for a private/loopback lab target"
+    },
+    "configuration": {
+      "requests_per_second": 20,
+      "max_concurrency": 4,
+      "max_requests": 400,
+      "connect_timeout": 5.0,
+      "read_timeout": 10.0,
+      "total_timeout": 20.0,
+      "scan_timeout": 900.0,
+      "max_response_bytes": 1000000,
+      "max_redirects": 5,
+      "max_crawl_depth": 2,
+      "max_urls": 40,
+      "max_js_files": 15,
+      "respect_robots_txt": true,
+      "probe_well_known_paths": true,
+      "cors_probe_limit": 4,
+      "enabled_modules": null,
+      "disabled_modules": [],
+      "lab_mode": true,
+      "dns_servers": [],
+      "dns_timeout": 3.0,
+      "dkim_selectors": [
+        "default",
+        "google",
+        "selector1",
+        "selector2",
+        "k1",
+        "s1",
+        "s2",
+        "mail",
+        "dkim",
+        "smtp"
+      ],
+      "user_agent": "Aegis-Scanner/0.1.0 (authorized security assessment)"
+    },
+    "statistics": {
+      "requests_sent": 60,
+      "pages_fetched": 4,
+      "html_pages": 2,
+      "scripts_fetched": 2,
+      "fetch_errors": 0,
+      "budget_exhausted": false,
+      "audit_events": 77
+    }
+  },
+  "assessment": {
+    "level": "action_required",
+    "headline": "Action required",
+    "rationale": [
+      "4 confirmed finding(s) of High or Critical severity."
+    ],
+    "findings_by_severity": {
+      "critical": 2,
+      "high": 5,
+      "medium": 8,
+      "low": 10,
+      "informational": 8
+    },
+    "findings_by_type": {
+      "confirmed_vulnerability": 4,
+      "potential_vulnerability": 8,
+      "security_misconfiguration": 13,
+      "informational_observation": 8
+    },
+    "complete": true,
+    "gaps": []
+  },
+  "executive_summary": "Aegis assessed http://127.0.0.1:43771/ between 2026-11-19 11:05 and 11:06 UTC using non-destructive checks only, after verifying authorization (lab attestation for 127.0.0.1). Scan status: completed. 33 finding(s) were recorded (2 critical, 5 high, 8 medium, 10 low, 8 informational); 8 of them require manual verification before they can be treated as confirmed. 8 OWASP category(ies) cannot be assessed without authorized manual or intrusive testing. This report is a snapshot from the scanner's vantage point and is not proof that the target is secure.",
+  "findings": [
+    {
+      "id": "F-0d82306824",
+      "rule_id": "AEG-EXP-002",
+      "title": "Environment or configuration file is publicly accessible",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "critical",
+      "confidence": "high",
+      "finding_type": "confirmed_vulnerability",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/.env",
+      "affected_urls": [],
+      "component": "/.env",
+      "description": "A configuration file such as .env was served and its content matched the expected key=value format. Values are redacted in this report.",
+      "impact": "Such files commonly contain database passwords, API keys and signing secrets.",
+      "remediation": "Remove the file from the web root, rotate every secret it contained and block dotfiles at the server.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/.env"
+        },
+        {
+          "label": "HTTP status",
+          "value": "200"
+        },
+        {
+          "label": "Content-Type",
+          "value": "text/plain"
+        },
+        {
+          "label": "Matched",
+          "value": "2 KEY=VALUE line(s)"
+        },
+        {
+          "label": "Variable names",
+          "value": "APP_NAME, DB_PASSWORD"
+        },
+        {
+          "label": "Secret-looking variables (values redacted)",
+          "value": "DB_PASSWORD=****** (len=16)"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/538.html",
+        "https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-0cf9645e02",
+      "rule_id": "AEG-FE-003",
+      "title": "Credential or secret embedded in public content (Stripe live secret key)",
+      "category": "Frontend Security",
+      "module": "frontend",
+      "severity": "critical",
+      "confidence": "high",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/static/app.js",
+      "affected_urls": [],
+      "component": "Stripe live secret key",
+      "description": "A string matching a credential format was found in publicly served HTML/JavaScript. Aegis does not test or use it; the value is redacted.",
+      "impact": "If the credential is live and not intentionally public, it grants access to the associated service.",
+      "remediation": "Verify whether the secret is live, revoke and rotate it, and move secrets out of client code.",
+      "evidence": [
+        {
+          "label": "Type",
+          "value": "Stripe live secret key"
+        },
+        {
+          "label": "Location",
+          "value": "http://127.0.0.1:43771/static/app.js line 1"
+        },
+        {
+          "label": "Value (redacted)",
+          "value": "sk_l****** (len=32)"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/798.html",
+        "https://cwe.mitre.org/data/definitions/540.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration",
+        "A07:2025 Authentication Failures"
+      ]
+    },
+    {
+      "id": "F-0775006429",
+      "rule_id": "AEG-COR-001",
+      "title": "Arbitrary Origin is reflected with credentials allowed",
+      "category": "CORS",
+      "module": "cors",
+      "severity": "high",
+      "confidence": "high",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "CORS /",
+      "description": "The server echoes an unrelated Origin in Access-Control-Allow-Origin and sets Access-Control-Allow-Credentials: true. Impact depends on whether the endpoint returns user-specific data.",
+      "impact": "Any website could read authenticated responses on behalf of a logged-in visitor.",
+      "remediation": "Validate Origin against an exact allow-list; never reflect it blindly when credentials are allowed.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Request Origin",
+          "value": "https://aegis-cors-probe.invalid"
+        },
+        {
+          "label": "Access-Control-Allow-Origin",
+          "value": "https://aegis-cors-probe.invalid"
+        },
+        {
+          "label": "Access-Control-Allow-Credentials",
+          "value": "true"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/942.html",
+        "https://cwe.mitre.org/data/definitions/346.html",
+        "https://portswigger.net/web-security/cors"
+      ],
+      "owasp": [
+        "A01:2025 Broken Access Control",
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-7120d97271",
+      "rule_id": "AEG-COR-002",
+      "title": "Origin 'null' is allowed with credentials",
+      "category": "CORS",
+      "module": "cors",
+      "severity": "high",
+      "confidence": "high",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "CORS / (null)",
+      "description": "Access-Control-Allow-Origin: null together with credentials can be abused from sandboxed iframes or data: URLs.",
+      "impact": "A hostile page can obtain a 'null' origin and read credentialed responses.",
+      "remediation": "Remove 'null' from the allow-list.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Request Origin",
+          "value": "null"
+        },
+        {
+          "label": "Access-Control-Allow-Origin",
+          "value": "null"
+        },
+        {
+          "label": "Access-Control-Allow-Credentials",
+          "value": "true"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/942.html",
+        "https://cwe.mitre.org/data/definitions/346.html"
+      ],
+      "owasp": [
+        "A01:2025 Broken Access Control",
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-e94d14f4b2",
+      "rule_id": "AEG-EXP-001",
+      "title": "Version-control metadata is publicly accessible",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "high",
+      "confidence": "high",
+      "finding_type": "confirmed_vulnerability",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/.git/HEAD",
+      "affected_urls": [],
+      "component": "/.git/HEAD",
+      "description": "Repository metadata (such as /.git/ or /.svn/) is served and its content matched the expected format.",
+      "impact": "Source code, history and embedded credentials may be recoverable.",
+      "remediation": "Remove VCS directories from the web root and block them at the web server.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/.git/HEAD"
+        },
+        {
+          "label": "HTTP status",
+          "value": "200"
+        },
+        {
+          "label": "Content-Type",
+          "value": "text/plain"
+        },
+        {
+          "label": "Matched",
+          "value": "git HEAD format"
+        },
+        {
+          "label": "Content",
+          "value": "ref: refs/heads/main"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/527.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-f4e07cf177",
+      "rule_id": "AEG-EXP-003",
+      "title": "Backup or database dump is publicly accessible",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "high",
+      "confidence": "high",
+      "finding_type": "confirmed_vulnerability",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/backup.sql",
+      "affected_urls": [],
+      "component": "/backup.sql",
+      "description": "A file with a backup-style name was served and its leading bytes matched an archive or SQL dump signature. Only the first bytes were read.",
+      "impact": "Backups often contain complete source trees or databases.",
+      "remediation": "Remove backups from the web root; store them in non-public locations.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/backup.sql"
+        },
+        {
+          "label": "HTTP status",
+          "value": "200"
+        },
+        {
+          "label": "Content-Type",
+          "value": "application/sql"
+        },
+        {
+          "label": "Matched",
+          "value": "SQL dump content"
+        },
+        {
+          "label": "Bytes inspected",
+          "value": "49"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/530.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-10ebf8df95",
+      "rule_id": "AEG-FE-007",
+      "title": "Credentials or form data submitted over cleartext",
+      "category": "Frontend Security",
+      "module": "frontend",
+      "severity": "high",
+      "confidence": "high",
+      "finding_type": "confirmed_vulnerability",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "http://127.0.0.1:43771/login",
+      "description": "A form containing a password field is served over HTTP or posts to an http:// destination.",
+      "impact": "Credentials are sent unencrypted and can be intercepted.",
+      "remediation": "Serve the page over HTTPS and point the form action to an https:// URL.",
+      "evidence": [
+        {
+          "label": "Page",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Form action",
+          "value": "http://127.0.0.1:43771/login"
+        },
+        {
+          "label": "Method",
+          "value": "POST"
+        },
+        {
+          "label": "Why flagged",
+          "value": "page served over HTTP"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/523.html",
+        "https://cwe.mitre.org/data/definitions/319.html"
+      ],
+      "owasp": [
+        "A04:2025 Cryptographic Failures",
+        "A07:2025 Authentication Failures"
+      ]
+    },
+    {
+      "id": "F-7aaee4e507",
+      "rule_id": "AEG-CKE-002",
+      "title": "Cookie without the HttpOnly attribute",
+      "category": "Cookie Security",
+      "module": "cookies",
+      "severity": "medium",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "PHPSESSID",
+      "description": "The cookie is readable from JavaScript. For session-like cookies this raises the impact of any XSS flaw.",
+      "impact": "A script-injection bug could steal the cookie value.",
+      "remediation": "Set HttpOnly on cookies that scripts do not need to read.",
+      "evidence": [
+        {
+          "label": "Set-Cookie",
+          "value": "PHPSESSID=<redacted>; path=/"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Session-like name (heuristic)",
+          "value": "yes"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1004.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+      ],
+      "owasp": [
+        "A07:2025 Authentication Failures",
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-78ed764c43",
+      "rule_id": "AEG-CKE-002",
+      "title": "Cookie without the HttpOnly attribute",
+      "category": "Cookie Security",
+      "module": "cookies",
+      "severity": "medium",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "remember_token",
+      "description": "The cookie is readable from JavaScript. For session-like cookies this raises the impact of any XSS flaw.",
+      "impact": "A script-injection bug could steal the cookie value.",
+      "remediation": "Set HttpOnly on cookies that scripts do not need to read.",
+      "evidence": [
+        {
+          "label": "Set-Cookie",
+          "value": "remember_token=<redacted>; domain=demo.test; max-age=31536000; path=/"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Session-like name (heuristic)",
+          "value": "yes"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1004.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+      ],
+      "owasp": [
+        "A07:2025 Authentication Failures",
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-30a721fe23",
+      "rule_id": "AEG-EXP-004",
+      "title": "Directory listing is enabled",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "medium",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/uploads/",
+      "affected_urls": [],
+      "component": "/uploads/",
+      "description": "The server returned an automatic index of a directory.",
+      "impact": "Reveals file names and structure, often exposing files not meant to be public.",
+      "remediation": "Disable directory indexing (for example 'Options -Indexes' or 'autoindex off').",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/uploads/"
+        },
+        {
+          "label": "HTTP status",
+          "value": "200"
+        },
+        {
+          "label": "Content-Type",
+          "value": "text/html"
+        },
+        {
+          "label": "Matched",
+          "value": "automatic directory index markup"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/548.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-741b6d400d",
+      "rule_id": "AEG-EXP-005",
+      "title": "Debug or status endpoint is publicly accessible",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "medium",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/phpinfo.php",
+      "affected_urls": [],
+      "component": "/phpinfo.php",
+      "description": "An endpoint that exposes runtime or configuration details (phpinfo, server-status, actuator) is reachable without authentication.",
+      "impact": "Discloses software versions, paths and sometimes environment values.",
+      "remediation": "Restrict these endpoints to internal networks or authenticated administrators.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/phpinfo.php"
+        },
+        {
+          "label": "HTTP status",
+          "value": "200"
+        },
+        {
+          "label": "Content-Type",
+          "value": "text/html"
+        },
+        {
+          "label": "Matched",
+          "value": "phpinfo() output"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/497.html",
+        "https://cwe.mitre.org/data/definitions/215.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-0932166bdb",
+      "rule_id": "AEG-EXP-010",
+      "title": "Permissive cross-domain policy file",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "medium",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/crossdomain.xml",
+      "affected_urls": [],
+      "component": "/crossdomain.xml",
+      "description": "crossdomain.xml or clientaccesspolicy.xml allows access from any domain.",
+      "impact": "Legacy plugins could read site content from any origin.",
+      "remediation": "Remove the file or restrict allowed domains.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/crossdomain.xml"
+        },
+        {
+          "label": "HTTP status",
+          "value": "200"
+        },
+        {
+          "label": "Content-Type",
+          "value": "text/xml"
+        },
+        {
+          "label": "Matched",
+          "value": "allow-access-from domain=\"*\""
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/942.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-9ca5470316",
+      "rule_id": "AEG-FE-001",
+      "title": "Front-end library version with known vulnerabilities (jquery 1.12.4)",
+      "category": "Frontend Security",
+      "module": "frontend",
+      "severity": "medium",
+      "confidence": "high",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "jquery 1.12.4",
+      "description": "A JavaScript library version visible in a URL or banner matches an entry in Aegis' built-in advisory list. Whether the flaw is reachable depends on how the application uses the library.",
+      "impact": "Known flaws in client-side libraries may be exploitable in affected code paths.",
+      "remediation": "Upgrade to a fixed version and run a dedicated SCA tool (npm audit, OSV-Scanner) against the source tree.",
+      "evidence": [
+        {
+          "label": "Detected library",
+          "value": "jquery 1.12.4"
+        },
+        {
+          "label": "Detection",
+          "value": "URL: http://127.0.0.1:43771/static/jquery-1.12.4.min.js; banner: http://127.0.0.1:43771/static/jquery-1.12.4.min.js"
+        },
+        {
+          "label": "CVE-2015-9251",
+          "value": "XSS when a cross-domain Ajax response with text/javascript is auto-evaluated (fixed in 3.0.0)"
+        },
+        {
+          "label": "CVE-2019-11358",
+          "value": "prototype pollution through jQuery.extend(true, ...) (fixed in 3.4.0)"
+        },
+        {
+          "label": "CVE-2020-11022, CVE-2020-11023",
+          "value": "XSS when untrusted HTML is passed to DOM manipulation methods (fixed in 3.5.0)"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1395.html",
+        "https://osv.dev/"
+      ],
+      "owasp": [
+        "A03:2025 Software Supply Chain Failures"
+      ]
+    },
+    {
+      "id": "F-a34346a746",
+      "rule_id": "AEG-FE-003",
+      "title": "Credential or secret embedded in public content (AWS access key ID)",
+      "category": "Frontend Security",
+      "module": "frontend",
+      "severity": "medium",
+      "confidence": "medium",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/static/app.js",
+      "affected_urls": [],
+      "component": "AWS access key ID",
+      "description": "A string matching a credential format was found in publicly served HTML/JavaScript. Aegis does not test or use it; the value is redacted.",
+      "impact": "If the credential is live and not intentionally public, it grants access to the associated service.",
+      "remediation": "Verify whether the secret is live, revoke and rotate it, and move secrets out of client code.",
+      "evidence": [
+        {
+          "label": "Type",
+          "value": "AWS access key ID"
+        },
+        {
+          "label": "Location",
+          "value": "http://127.0.0.1:43771/static/app.js line 1"
+        },
+        {
+          "label": "Value (redacted)",
+          "value": "AKIA****** (len=20)"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/798.html",
+        "https://cwe.mitre.org/data/definitions/540.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration",
+        "A07:2025 Authentication Failures"
+      ]
+    },
+    {
+      "id": "F-bdc4885012",
+      "rule_id": "AEG-FE-004",
+      "title": "JavaScript source map is publicly accessible",
+      "category": "Frontend Security",
+      "module": "frontend",
+      "severity": "medium",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/static/app.js.map",
+      "affected_urls": [],
+      "component": "http://127.0.0.1:43771/static/app.js.map",
+      "description": "A .map file referenced by a script is served and parses as a source map. Only its first bytes were read.",
+      "impact": "Original source code structure (and often full source) can be reconstructed, easing vulnerability research.",
+      "remediation": "Do not deploy source maps to production, or serve them only to authenticated developers.",
+      "evidence": [
+        {
+          "label": "Source map",
+          "value": "http://127.0.0.1:43771/static/app.js.map"
+        },
+        {
+          "label": "Referenced by",
+          "value": "http://127.0.0.1:43771/static/app.js"
+        },
+        {
+          "label": "Referenced via",
+          "value": "sourceMappingURL comment"
+        },
+        {
+          "label": "sourcesContent seen in first bytes",
+          "value": "yes"
+        },
+        {
+          "label": "Bytes inspected",
+          "value": "96"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/540.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-4a63790532",
+      "rule_id": "AEG-CKE-007",
+      "title": "Long-lived session-like cookie",
+      "category": "Cookie Security",
+      "module": "cookies",
+      "severity": "low",
+      "confidence": "low",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "remember_token",
+      "description": "A cookie that looks like a session identifier persists for more than 30 days (name-based heuristic).",
+      "impact": "Stolen long-lived session identifiers remain useful for a long time.",
+      "remediation": "Use session cookies or short lifetimes with server-side expiry and rotation.",
+      "evidence": [
+        {
+          "label": "Set-Cookie",
+          "value": "remember_token=<redacted>; domain=demo.test; max-age=31536000; path=/"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Session-like name (heuristic)",
+          "value": "yes"
+        },
+        {
+          "label": "Lifetime (days)",
+          "value": "365"
+        }
+      ],
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+      ],
+      "owasp": [
+        "A07:2025 Authentication Failures"
+      ]
+    },
+    {
+      "id": "F-a101ebb63e",
+      "rule_id": "AEG-COR-006",
+      "title": "Dynamic CORS response lacks 'Vary: Origin'",
+      "category": "CORS",
+      "module": "cors",
+      "severity": "low",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "CORS /",
+      "description": "Access-Control-Allow-Origin varies with the request Origin but the response does not declare Vary: Origin.",
+      "impact": "A shared cache may serve a response with the wrong CORS headers to other origins.",
+      "remediation": "Add Vary: Origin to responses that depend on the Origin header.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Vary",
+          "value": "absent"
+        }
+      ],
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#access-control-allow-origin"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-d5c8f6c4b3",
+      "rule_id": "AEG-COR-007",
+      "title": "Permissive CORS preflight",
+      "category": "CORS",
+      "module": "cors",
+      "severity": "low",
+      "confidence": "medium",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "CORS preflight /",
+      "description": "The preflight response reflects arbitrary origins, allows state-changing methods, or echoes arbitrary request headers.",
+      "impact": "Widens the cross-origin attack surface beyond what the application likely needs.",
+      "remediation": "Allow only required methods and headers for explicitly trusted origins.",
+      "evidence": [
+        {
+          "label": "URL",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Allow-Origin",
+          "value": "https://aegis-cors-probe.invalid"
+        },
+        {
+          "label": "Allow-Methods",
+          "value": "GET, POST, PUT, DELETE"
+        },
+        {
+          "label": "Allow-Headers",
+          "value": "authorization, x-aegis-probe"
+        },
+        {
+          "label": "Observations",
+          "value": "allows state-changing methods (DELETE, PUT); accepts arbitrary request headers; reflects an arbitrary Origin"
+        }
+      ],
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests",
+        "https://cwe.mitre.org/data/definitions/942.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-b90bd68e32",
+      "rule_id": "AEG-FE-005",
+      "title": "Third-party resource loaded without Subresource Integrity",
+      "category": "Frontend Security",
+      "module": "frontend",
+      "severity": "low",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "https://cdn.thirdparty.test/lib.js",
+      "description": "A script or stylesheet from another origin has no integrity attribute.",
+      "impact": "If the third party is compromised, malicious code runs with full access to the page.",
+      "remediation": "Add integrity and crossorigin attributes, or self-host the resource.",
+      "evidence": [
+        {
+          "label": "Resource",
+          "value": "https://cdn.thirdparty.test/lib.js"
+        },
+        {
+          "label": "Element",
+          "value": "script"
+        },
+        {
+          "label": "Found on",
+          "value": "http://127.0.0.1:43771/"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/353.html",
+        "https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity"
+      ],
+      "owasp": [
+        "A08:2025 Software or Data Integrity Failures",
+        "A03:2025 Software Supply Chain Failures"
+      ]
+    },
+    {
+      "id": "F-2de360cf1c",
+      "rule_id": "AEG-FE-008",
+      "title": "Potential DOM-based injection pattern",
+      "category": "Frontend Security",
+      "module": "frontend",
+      "severity": "low",
+      "confidence": "low",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/static/app.js",
+      "affected_urls": [],
+      "component": "http://127.0.0.1:43771/static/app.js",
+      "description": "Script code appears to pass an attacker-controllable browser source (location, referrer, window.name) into an HTML/code sink. This is a static heuristic.",
+      "impact": "If data flows unsanitised from source to sink, DOM-based XSS is possible.",
+      "remediation": "Review the code path; use textContent, safe templating or a sanitiser such as DOMPurify.",
+      "evidence": [
+        {
+          "label": "Location",
+          "value": "http://127.0.0.1:43771/static/app.js"
+        },
+        {
+          "label": "Sink/source #1",
+          "value": ".innerHTML = <- location.hash"
+        },
+        {
+          "label": "Snippet",
+          "value": "var aws=\"...\"; var s=\"...\"; document.getElementById(\"x\").innerHTML = location.hash.substring(1); //# sourceMappingURL=app.js.map"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/79.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html"
+      ],
+      "owasp": [
+        "A05:2025 Injection"
+      ]
+    },
+    {
+      "id": "F-8a388dbed7",
+      "rule_id": "AEG-HDR-001",
+      "title": "Content-Security-Policy header is missing",
+      "category": "HTTP Security Headers",
+      "module": "http_headers",
+      "severity": "low",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [
+        "http://127.0.0.1:43771/login"
+      ],
+      "component": "",
+      "description": "HTML responses carry no Content-Security-Policy. A missing header is a defence-in-depth gap, not proof of an exploitable flaw.",
+      "impact": "If an XSS flaw exists elsewhere, there is no policy to limit its impact.",
+      "remediation": "Define a CSP that restricts script sources (prefer nonces/hashes) and test it in report-only mode first.",
+      "evidence": [
+        {
+          "label": "Checked URL",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Header",
+          "value": "Content-Security-Policy absent"
+        },
+        {
+          "label": "Checked URL",
+          "value": "http://127.0.0.1:43771/login"
+        }
+      ],
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-f66ba2e6aa",
+      "rule_id": "AEG-HDR-004",
+      "title": "Clickjacking protection is missing",
+      "category": "HTTP Security Headers",
+      "module": "http_headers",
+      "severity": "low",
+      "confidence": "medium",
+      "finding_type": "potential_vulnerability",
+      "verification": "requires_manual_verification",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [
+        "http://127.0.0.1:43771/login"
+      ],
+      "component": "",
+      "description": "Neither X-Frame-Options nor CSP frame-ancestors was found. Exploitability depends on whether the framed pages perform sensitive actions.",
+      "impact": "Pages could be embedded in a hostile site to trick users into clicking hidden controls.",
+      "remediation": "Send Content-Security-Policy: frame-ancestors 'none' (or 'self'), optionally with X-Frame-Options: DENY.",
+      "evidence": [
+        {
+          "label": "X-Frame-Options",
+          "value": "absent"
+        },
+        {
+          "label": "CSP frame-ancestors",
+          "value": "absent"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1021.html",
+        "https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-99932b9ed8",
+      "rule_id": "AEG-HDR-005",
+      "title": "X-Content-Type-Options: nosniff is missing",
+      "category": "HTTP Security Headers",
+      "module": "http_headers",
+      "severity": "low",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [
+        "http://127.0.0.1:43771/login"
+      ],
+      "component": "",
+      "description": "Responses do not set X-Content-Type-Options to nosniff.",
+      "impact": "Browsers may MIME-sniff responses and execute content as a different type than declared.",
+      "remediation": "Send X-Content-Type-Options: nosniff and set accurate Content-Type headers.",
+      "evidence": [
+        {
+          "label": "X-Content-Type-Options",
+          "value": "absent"
+        }
+      ],
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options",
+        "https://cwe.mitre.org/data/definitions/693.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-0e1704f447",
+      "rule_id": "AEG-HDR-009",
+      "title": "Server technology or version disclosed",
+      "category": "HTTP Security Headers",
+      "module": "http_headers",
+      "severity": "low",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/robots.txt",
+      "affected_urls": [],
+      "component": "Server",
+      "description": "Response headers reveal the server software and/or its version.",
+      "impact": "Version information helps attackers pick known exploits; it is not itself a vulnerability.",
+      "remediation": "Remove or genericise Server, X-Powered-By and similar headers.",
+      "evidence": [
+        {
+          "label": "Server",
+          "value": "Apache/2.2.15 (CentOS)"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/robots.txt"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/200.html",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-a9442d151c",
+      "rule_id": "AEG-HDR-009",
+      "title": "Server technology or version disclosed",
+      "category": "HTTP Security Headers",
+      "module": "http_headers",
+      "severity": "low",
+      "confidence": "high",
+      "finding_type": "security_misconfiguration",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/robots.txt",
+      "affected_urls": [],
+      "component": "x-powered-by",
+      "description": "Response headers reveal the server software and/or its version.",
+      "impact": "Version information helps attackers pick known exploits; it is not itself a vulnerability.",
+      "remediation": "Remove or genericise Server, X-Powered-By and similar headers.",
+      "evidence": [
+        {
+          "label": "x-powered-by",
+          "value": "PHP/5.3.3"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/robots.txt"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/200.html",
+        "https://owasp.org/www-project-secure-headers/"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-52d10a5ee7",
+      "rule_id": "AEG-CKE-003",
+      "title": "Cookie without a SameSite attribute",
+      "category": "Cookie Security",
+      "module": "cookies",
+      "severity": "informational",
+      "confidence": "high",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "PHPSESSID",
+      "description": "No SameSite attribute is set; modern browsers default to Lax but older ones do not.",
+      "impact": "Where the default is not applied, cross-site requests include the cookie (CSRF exposure).",
+      "remediation": "Set SameSite=Lax or Strict explicitly (None only with Secure and a documented need).",
+      "evidence": [
+        {
+          "label": "Set-Cookie",
+          "value": "PHPSESSID=<redacted>; path=/"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Session-like name (heuristic)",
+          "value": "yes"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1275.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie"
+      ],
+      "owasp": [
+        "A07:2025 Authentication Failures",
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-e597d2d654",
+      "rule_id": "AEG-CKE-003",
+      "title": "Cookie without a SameSite attribute",
+      "category": "Cookie Security",
+      "module": "cookies",
+      "severity": "informational",
+      "confidence": "high",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "remember_token",
+      "description": "No SameSite attribute is set; modern browsers default to Lax but older ones do not.",
+      "impact": "Where the default is not applied, cross-site requests include the cookie (CSRF exposure).",
+      "remediation": "Set SameSite=Lax or Strict explicitly (None only with Secure and a documented need).",
+      "evidence": [
+        {
+          "label": "Set-Cookie",
+          "value": "remember_token=<redacted>; domain=demo.test; max-age=31536000; path=/"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Session-like name (heuristic)",
+          "value": "yes"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1275.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie"
+      ],
+      "owasp": [
+        "A07:2025 Authentication Failures",
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-c09bc9bf47",
+      "rule_id": "AEG-CKE-003",
+      "title": "Cookie without a SameSite attribute",
+      "category": "Cookie Security",
+      "module": "cookies",
+      "severity": "informational",
+      "confidence": "high",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "theme",
+      "description": "No SameSite attribute is set; modern browsers default to Lax but older ones do not.",
+      "impact": "Where the default is not applied, cross-site requests include the cookie (CSRF exposure).",
+      "remediation": "Set SameSite=Lax or Strict explicitly (None only with Secure and a documented need).",
+      "evidence": [
+        {
+          "label": "Set-Cookie",
+          "value": "theme=<redacted>; path=/"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Session-like name (heuristic)",
+          "value": "no"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1275.html",
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie"
+      ],
+      "owasp": [
+        "A07:2025 Authentication Failures",
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-773f3a99d0",
+      "rule_id": "AEG-CKE-006",
+      "title": "Session-like cookie is scoped to the parent domain",
+      "category": "Cookie Security",
+      "module": "cookies",
+      "severity": "informational",
+      "confidence": "medium",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [],
+      "component": "remember_token",
+      "description": "The Domain attribute makes the cookie available to every subdomain.",
+      "impact": "A compromised or untrusted subdomain can read or overwrite the cookie.",
+      "remediation": "Omit Domain so the cookie is host-only, or use the __Host- prefix.",
+      "evidence": [
+        {
+          "label": "Set-Cookie",
+          "value": "remember_token=<redacted>; domain=demo.test; max-age=31536000; path=/"
+        },
+        {
+          "label": "Seen at",
+          "value": "http://127.0.0.1:43771/"
+        },
+        {
+          "label": "Session-like name (heuristic)",
+          "value": "yes"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/1275.html"
+      ],
+      "owasp": [
+        "A07:2025 Authentication Failures"
+      ]
+    },
+    {
+      "id": "F-3d6f1f6b86",
+      "rule_id": "AEG-EXP-011",
+      "title": "robots.txt names sensitive-looking paths",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "informational",
+      "confidence": "high",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/robots.txt",
+      "affected_urls": [],
+      "component": "",
+      "description": "robots.txt lists paths such as admin, backup or config. Aegis did not request them.",
+      "impact": "Advertises paths that someone might want to examine; robots.txt is not an access control.",
+      "remediation": "Protect sensitive paths with authentication rather than hiding them.",
+      "evidence": [
+        {
+          "label": "Disallow entries",
+          "value": "/admin/, /backup/"
+        },
+        {
+          "label": "Note",
+          "value": "these paths were not requested"
+        }
+      ],
+      "references": [
+        "https://cwe.mitre.org/data/definitions/200.html"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-3217293fd4",
+      "rule_id": "AEG-EXP-012",
+      "title": "No security.txt published",
+      "category": "Information Exposure",
+      "module": "exposure",
+      "severity": "informational",
+      "confidence": "high",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/.well-known/security.txt",
+      "affected_urls": [],
+      "component": "",
+      "description": "/.well-known/security.txt (RFC 9116) was not found.",
+      "impact": "Researchers lack a documented channel to report vulnerabilities.",
+      "remediation": "Publish a security.txt with a contact and expiry.",
+      "evidence": [
+        {
+          "label": "Checked",
+          "value": "/.well-known/security.txt and /security.txt"
+        }
+      ],
+      "references": [
+        "https://www.rfc-editor.org/rfc/rfc9116"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-17104ee338",
+      "rule_id": "AEG-HDR-006",
+      "title": "Referrer-Policy is missing or unsafe",
+      "category": "HTTP Security Headers",
+      "module": "http_headers",
+      "severity": "informational",
+      "confidence": "high",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [
+        "http://127.0.0.1:43771/login"
+      ],
+      "component": "",
+      "description": "No Referrer-Policy is set, or it uses a value that leaks full URLs cross-origin.",
+      "impact": "Full URLs (which may contain tokens or identifiers) can be sent to third parties.",
+      "remediation": "Send Referrer-Policy: strict-origin-when-cross-origin (or stricter).",
+      "evidence": [
+        {
+          "label": "Referrer-Policy",
+          "value": "absent"
+        }
+      ],
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    },
+    {
+      "id": "F-5e086c73d5",
+      "rule_id": "AEG-HDR-007",
+      "title": "Permissions-Policy is missing",
+      "category": "HTTP Security Headers",
+      "module": "http_headers",
+      "severity": "informational",
+      "confidence": "high",
+      "finding_type": "informational_observation",
+      "verification": "confirmed",
+      "url": "http://127.0.0.1:43771/",
+      "affected_urls": [
+        "http://127.0.0.1:43771/login"
+      ],
+      "component": "",
+      "description": "No Permissions-Policy header restricts powerful browser features.",
+      "impact": "Embedded third-party content may request features (camera, geolocation) the site never needs.",
+      "remediation": "Send a Permissions-Policy that disables features the application does not use.",
+      "evidence": [
+        {
+          "label": "Permissions-Policy",
+          "value": "absent"
+        }
+      ],
+      "references": [
+        "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy"
+      ],
+      "owasp": [
+        "A02:2025 Security Misconfiguration"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "module": "cookies",
+      "check_id": "cookies.attributes",
+      "name": "Cookie attributes",
+      "status": "completed",
+      "detail": "9 Set-Cookie header(s) evaluated"
+    },
+    {
+      "module": "cors",
+      "check_id": "cors.preflight",
+      "name": "CORS preflight",
+      "status": "completed",
+      "detail": "http://127.0.0.1:43771/"
+    },
+    {
+      "module": "cors",
+      "check_id": "cors.simple",
+      "name": "CORS simple requests",
+      "status": "completed",
+      "detail": "1 URL(s) probed"
+    },
+    {
+      "module": "crawler",
+      "check_id": "crawl",
+      "name": "Same-origin crawl",
+      "status": "completed",
+      "detail": "2 HTML page(s), 2 script(s) fetched; 0 fetch error(s)"
+    },
+    {
+      "module": "dns",
+      "check_id": "dns.caa",
+      "name": "CAA",
+      "status": "skipped",
+      "detail": "no DNS resolver configured or target is a lab/IP target"
+    },
+    {
+      "module": "dns",
+      "check_id": "dns.ct",
+      "name": "Certificate Transparency lookup",
+      "status": "skipped",
+      "detail": "not implemented in this release (would need third-party CT log queries)"
+    },
+    {
+      "module": "dns",
+      "check_id": "dns.dkim",
+      "name": "DKIM",
+      "status": "skipped",
+      "detail": "no DNS resolver configured or target is a lab/IP target"
+    },
+    {
+      "module": "dns",
+      "check_id": "dns.dmarc",
+      "name": "DMARC",
+      "status": "skipped",
+      "detail": "no DNS resolver configured or target is a lab/IP target"
+    },
+    {
+      "module": "dns",
+      "check_id": "dns.dnssec",
+      "name": "DNSSEC",
+      "status": "skipped",
+      "detail": "no DNS resolver configured or target is a lab/IP target"
+    },
+    {
+      "module": "dns",
+      "check_id": "dns.spf",
+      "name": "SPF",
+      "status": "skipped",
+      "detail": "no DNS resolver configured or target is a lab/IP target"
+    },
+    {
+      "module": "dns",
+      "check_id": "dns.subdomains",
+      "name": "Subdomain enumeration",
+      "status": "skipped",
+      "detail": "out of scope: only the explicitly authorised host/domain is assessed"
+    },
+    {
+      "module": "exposure",
+      "check_id": "exposure.probes",
+      "name": "Well-known sensitive paths",
+      "status": "completed",
+      "detail": "41 path(s) probed, 0 request error(s)"
+    },
+    {
+      "module": "frontend",
+      "check_id": "frontend.analysis",
+      "name": "Frontend analysis",
+      "status": "completed",
+      "detail": "2 HTML page(s) and 2 same-origin script(s) analysed; third-party scripts were not fetched and JavaScript was not executed"
+    },
+    {
+      "module": "frontend",
+      "check_id": "frontend.dom",
+      "name": "DOM source-to-sink heuristics",
+      "status": "partial",
+      "detail": "static pattern matching on first-party scripts only; data flow was not analysed and DOM-based XSS cannot be confirmed without executing the page"
+    },
+    {
+      "module": "frontend",
+      "check_id": "frontend.libraries",
+      "name": "Library versions",
+      "status": "partial",
+      "detail": "1 versioned librar(ies) identified; compared with a small built-in advisory snapshot (use a dedicated SCA tool for full coverage)"
+    },
+    {
+      "module": "frontend",
+      "check_id": "frontend.secrets",
+      "name": "Embedded credentials",
+      "status": "completed",
+      "detail": "pattern-based; discovered values were neither tested nor used"
+    },
+    {
+      "module": "frontend",
+      "check_id": "frontend.sourcemaps",
+      "name": "Source maps",
+      "status": "completed",
+      "detail": "2 candidate map(s) requested (first 16 KB only)"
+    },
+    {
+      "module": "http_headers",
+      "check_id": "headers.disclosure",
+      "name": "Server information disclosure",
+      "status": "completed",
+      "detail": "60 response(s) inspected"
+    },
+    {
+      "module": "http_headers",
+      "check_id": "headers.document",
+      "name": "Security headers on HTML documents",
+      "status": "completed",
+      "detail": "2 HTML response(s) evaluated"
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A01",
+      "name": "A01:2025 Broken Access Control",
+      "status": "manual_assessment_required",
+      "detail": "Observes CORS policy, exposed files and directory listings. Authorization logic, IDOR and privilege escalation (and server-side request forgery, now part of this category) need authenticated, authorized manual testing."
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A03",
+      "name": "A03:2025 Software Supply Chain Failures",
+      "status": "manual_assessment_required",
+      "detail": "Detects client-side libraries with a version visible in URLs or banners and compares them with a small built-in advisory list. Server-side dependencies and build pipelines are not visible."
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A05",
+      "name": "A05:2025 Injection",
+      "status": "manual_assessment_required",
+      "detail": "Injection flaws (SQLi, XSS, command injection) cannot be established without sending attack payloads. Only heuristic DOM source-to-sink patterns are reported, as potential issues needing review."
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A06",
+      "name": "A06:2025 Insecure Design",
+      "status": "manual_assessment_required",
+      "detail": "Insecure design is a property of requirements and architecture; it needs threat modelling and manual review."
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A07",
+      "name": "A07:2025 Authentication Failures",
+      "status": "manual_assessment_required",
+      "detail": "Cookie flags and credentials sent over cleartext are observed. Password policy, MFA, lockout and session handling require authorized interactive testing (brute-force testing is out of scope by design)."
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A08",
+      "name": "A08:2025 Software or Data Integrity Failures",
+      "status": "manual_assessment_required",
+      "detail": "Subresource Integrity usage and mixed content are checked. CI/CD and update-mechanism integrity are not visible."
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A09",
+      "name": "A09:2025 Logging & Alerting Failures",
+      "status": "manual_assessment_required",
+      "detail": "Logging and alerting are internal controls and cannot be observed from outside."
+    },
+    {
+      "module": "owasp",
+      "check_id": "owasp.A10",
+      "name": "A10:2025 Mishandling of Exceptional Conditions",
+      "status": "manual_assessment_required",
+      "detail": "Error-handling robustness needs fault-injection style testing, which is excluded. Verbose error pages are only noticed incidentally."
+    },
+    {
+      "module": "transport",
+      "check_id": "transport.hsts",
+      "name": "HSTS",
+      "status": "not_applicable",
+      "detail": "the authorised scope contains no HTTPS origin (custom plain-HTTP port)"
+    },
+    {
+      "module": "transport",
+      "check_id": "transport.redirect",
+      "name": "HTTP to HTTPS redirect",
+      "status": "not_applicable",
+      "detail": "the authorised scope contains no HTTPS origin (custom plain-HTTP port)"
+    },
+    {
+      "module": "transport",
+      "check_id": "transport.tls",
+      "name": "TLS configuration",
+      "status": "not_applicable",
+      "detail": "the authorised scope contains no HTTPS origin (custom plain-HTTP port)"
+    }
+  ],
+  "owasp_coverage": {
+    "edition": "OWASP Top 10:2025",
+    "categories": [
+      {
+        "category": "A01:2025 Broken Access Control",
+        "coverage": "Partially covered",
+        "level": "partial",
+        "note": "Observes CORS policy, exposed files and directory listings. Authorization logic, IDOR and privilege escalation (and server-side request forgery, now part of this category) need authenticated, authorized manual testing.",
+        "findings": 2
+      },
+      {
+        "category": "A02:2025 Security Misconfiguration",
+        "coverage": "Substantially covered (non-intrusive checks)",
+        "level": "good",
+        "note": "Security headers, cookie attributes, CORS, server banners, exposed configuration/debug endpoints, directory listing and DNS mail-security records.",
+        "findings": 27
+      },
+      {
+        "category": "A03:2025 Software Supply Chain Failures",
+        "coverage": "Partially covered",
+        "level": "partial",
+        "note": "Detects client-side libraries with a version visible in URLs or banners and compares them with a small built-in advisory list. Server-side dependencies and build pipelines are not visible.",
+        "findings": 2
+      },
+      {
+        "category": "A04:2025 Cryptographic Failures",
+        "coverage": "Substantially covered (non-intrusive checks)",
+        "level": "good",
+        "note": "TLS certificate validity, protocol versions, negotiated cipher, HSTS, cookie Secure flag and secrets embedded in public JavaScript. Application-level cryptography is not observable.",
+        "findings": 1
+      },
+      {
+        "category": "A05:2025 Injection",
+        "coverage": "Not testable without intrusive testing",
+        "level": "not_testable",
+        "note": "Injection flaws (SQLi, XSS, command injection) cannot be established without sending attack payloads. Only heuristic DOM source-to-sink patterns are reported, as potential issues needing review.",
+        "findings": 1
+      },
+      {
+        "category": "A06:2025 Insecure Design",
+        "coverage": "Not testable without intrusive testing",
+        "level": "not_testable",
+        "note": "Insecure design is a property of requirements and architecture; it needs threat modelling and manual review.",
+        "findings": 0
+      },
+      {
+        "category": "A07:2025 Authentication Failures",
+        "coverage": "Partially covered",
+        "level": "partial",
+        "note": "Cookie flags and credentials sent over cleartext are observed. Password policy, MFA, lockout and session handling require authorized interactive testing (brute-force testing is out of scope by design).",
+        "findings": 10
+      },
+      {
+        "category": "A08:2025 Software or Data Integrity Failures",
+        "coverage": "Partially covered",
+        "level": "partial",
+        "note": "Subresource Integrity usage and mixed content are checked. CI/CD and update-mechanism integrity are not visible.",
+        "findings": 1
+      },
+      {
+        "category": "A09:2025 Logging & Alerting Failures",
+        "coverage": "Not testable without intrusive testing",
+        "level": "not_testable",
+        "note": "Logging and alerting are internal controls and cannot be observed from outside.",
+        "findings": 0
+      },
+      {
+        "category": "A10:2025 Mishandling of Exceptional Conditions",
+        "coverage": "Not testable without intrusive testing",
+        "level": "not_testable",
+        "note": "Error-handling robustness needs fault-injection style testing, which is excluded. Verbose error pages are only noticed incidentally.",
+        "findings": 0
+      }
+    ]
+  },
+  "coverage_limitations": [
+    "Aegis performs passive inspection and a bounded number of non-destructive GET, HEAD and OPTIONS requests. It cannot discover every vulnerability and makes no claim to.",
+    "No attack payloads are sent. Injection flaws (SQLi, XSS, command injection, XXE, SSRF), authentication and authorization bypass, business-logic flaws and race conditions are not tested and need authorized manual assessment.",
+    "Authenticated areas are not assessed: no credentials are used or attempted, so anything behind a login is out of coverage.",
+    "JavaScript is not executed. Client-rendered content, runtime behaviour and DOM state are not observed; the crawler follows static links only, within the configured depth and URL limits.",
+    "Library vulnerability data is a small built-in snapshot of well-known advisories, not a vulnerability database.",
+    "TLS observations are made from the scanner's network position; CDNs or load balancers may present other configurations elsewhere.",
+    "DNS results come from the configured recursive resolver. DNSSEC is checked for presence only (no signature validation) and DKIM selectors cannot be enumerated, so only common selector names were tried.",
+    "Certificate Transparency queries and subdomain enumeration are not performed. Only the explicitly authorized host is assessed.",
+    "Only HTTP/1.1 is spoken. HTTP/2 and HTTP/3 specific issues, WAF behaviour and rate-limit-triggered content changes are not assessed.",
+    "A report without findings is not proof that the target is secure."
+  ],
+  "methodology": [
+    "Severity expresses potential impact and the conditions needed to exploit an issue. It is assigned per rule, adjusted where the evidence justifies it (for example a session-like cookie lacking HttpOnly is rated higher than a preference cookie), and never raised merely because a header is missing.",
+    "Confidence expresses how sure Aegis is that its observation is accurate, not how severe the issue is. Heuristic rules (name-based session detection, pattern-based secret and DOM-sink detection) carry Low or Medium confidence.",
+    "Finding type separates a confirmed vulnerability, a potential vulnerability (needs manual verification), a security misconfiguration and an informational observation. Aegis reports 'confirmed' only where the observation itself proves the issue (for example a served .git/HEAD file); it never exploits anything to confirm.",
+    "The overall assessment is a qualitative category derived from explicit rules, not a numeric score: 'Action required' = at least one confirmed High/Critical finding; 'Review recommended' = a High/Critical potential issue or any Medium finding; 'Hardening advised' = Low findings only; 'No significant findings' = nothing above informational. An incomplete scan is labelled as such. No category is a guarantee of security.",
+    "Findings are deduplicated by rule, component and scope (for origin-wide issues such as a missing header, one finding lists the affected URLs). Finding IDs are stable hashes, so the same issue keeps the same ID across scans."
+  ],
+  "audit_log": [
+    {
+      "seq": 1,
+      "ts": "2026-11-19T11:05:57.688+00:00",
+      "event": "scan_start",
+      "scan_id": "2c6e0b6163a8",
+      "target": "http://127.0.0.1:43771/",
+      "lab_mode": true,
+      "config": {
+        "requests_per_second": 20,
+        "max_concurrency": 4,
+        "max_requests": 400,
+        "connect_timeout": 5.0,
+        "read_timeout": 10.0,
+        "total_timeout": 20.0,
+        "scan_timeout": 900.0,
+        "max_response_bytes": 1000000,
+        "max_redirects": 5,
+        "max_crawl_depth": 2,
+        "max_urls": 40,
+        "max_js_files": 15,
+        "respect_robots_txt": true,
+        "probe_well_known_paths": true,
+        "cors_probe_limit": 4,
+        "enabled_modules": null,
+        "disabled_modules": [],
+        "lab_mode": true,
+        "dns_servers": [],
+        "dns_timeout": 3.0,
+        "dkim_selectors": [
+          "default",
+          "google",
+          "selector1",
+          "selector2",
+          "k1",
+          "s1",
+          "s2",
+          "mail",
+          "dkim",
+          "smtp"
+        ],
+        "user_agent": "Aegis-Scanner/0.1.0 (authorized security assessment)"
+      }
+    },
+    {
+      "seq": 2,
+      "ts": "2026-11-19T11:05:57.688+00:00",
+      "event": "authorization_granted",
+      "domain": "127.0.0.1",
+      "method": "lab_attestation",
+      "verified_at": "2026-11-19T11:05:57+00:00",
+      "detail": "operator attested authorization for a private/loopback lab target"
+    },
+    {
+      "seq": 3,
+      "ts": "2026-11-19T11:05:57.691+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/robots.txt",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 51,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 2
+    },
+    {
+      "seq": 4,
+      "ts": "2026-11-19T11:05:57.741+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 564,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 5,
+      "ts": "2026-11-19T11:05:57.790+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/login",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 30,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 6,
+      "ts": "2026-11-19T11:05:57.839+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/static/jquery-1.12.4.min.js",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 54,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 7,
+      "ts": "2026-11-19T11:05:57.889+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/static/app.js",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 174,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 8,
+      "ts": "2026-11-19T11:05:57.907+00:00",
+      "event": "module_start",
+      "module": "transport"
+    },
+    {
+      "seq": 9,
+      "ts": "2026-11-19T11:05:57.907+00:00",
+      "event": "module_end",
+      "module": "transport"
+    },
+    {
+      "seq": 10,
+      "ts": "2026-11-19T11:05:57.907+00:00",
+      "event": "module_start",
+      "module": "cors"
+    },
+    {
+      "seq": 11,
+      "ts": "2026-11-19T11:05:57.907+00:00",
+      "event": "module_start",
+      "module": "dns"
+    },
+    {
+      "seq": 12,
+      "ts": "2026-11-19T11:05:57.907+00:00",
+      "event": "module_end",
+      "module": "dns"
+    },
+    {
+      "seq": 13,
+      "ts": "2026-11-19T11:05:57.907+00:00",
+      "event": "module_start",
+      "module": "exposure"
+    },
+    {
+      "seq": 14,
+      "ts": "2026-11-19T11:05:57.907+00:00",
+      "event": "module_start",
+      "module": "frontend"
+    },
+    {
+      "seq": 15,
+      "ts": "2026-11-19T11:05:57.940+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 564,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 16,
+      "ts": "2026-11-19T11:05:57.990+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/aegis-nonexistent-fe8801ee2851",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 17,
+      "ts": "2026-11-19T11:05:58.040+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/static/jquery-1.12.4.min.js.map",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 18,
+      "ts": "2026-11-19T11:05:58.090+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 564,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 19,
+      "ts": "2026-11-19T11:05:58.140+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.git/HEAD",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 21,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 20,
+      "ts": "2026-11-19T11:05:58.190+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.git/config",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 21,
+      "ts": "2026-11-19T11:05:58.239+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.svn/entries",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 22,
+      "ts": "2026-11-19T11:05:58.289+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.svn/wc.db",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 23,
+      "ts": "2026-11-19T11:05:58.339+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.env",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 43,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 24,
+      "ts": "2026-11-19T11:05:58.390+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.env.local",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 25,
+      "ts": "2026-11-19T11:05:58.440+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.env.production",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 26,
+      "ts": "2026-11-19T11:05:58.490+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/config.json",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 27,
+      "ts": "2026-11-19T11:05:58.540+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/config.yml",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 28,
+      "ts": "2026-11-19T11:05:58.589+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/wp-config.php.bak",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 29,
+      "ts": "2026-11-19T11:05:58.640+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/wp-config.php~",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 30,
+      "ts": "2026-11-19T11:05:58.690+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/backup.zip",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 31,
+      "ts": "2026-11-19T11:05:58.740+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/backup.tar.gz",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 32,
+      "ts": "2026-11-19T11:05:58.790+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/backup.sql",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 49,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 33,
+      "ts": "2026-11-19T11:05:58.840+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/db.sql",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 34,
+      "ts": "2026-11-19T11:05:58.890+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/dump.sql",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 35,
+      "ts": "2026-11-19T11:05:58.940+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/database.sql",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 36,
+      "ts": "2026-11-19T11:05:58.989+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/site.zip",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 37,
+      "ts": "2026-11-19T11:05:59.040+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/www.zip",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 38,
+      "ts": "2026-11-19T11:05:59.090+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.htaccess",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 39,
+      "ts": "2026-11-19T11:05:59.140+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.htpasswd",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 40,
+      "ts": "2026-11-19T11:05:59.189+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/web.config",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 41,
+      "ts": "2026-11-19T11:05:59.240+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.DS_Store",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 42,
+      "ts": "2026-11-19T11:05:59.290+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.idea/workspace.xml",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 43,
+      "ts": "2026-11-19T11:05:59.340+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.vscode/settings.json",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 44,
+      "ts": "2026-11-19T11:05:59.390+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/Dockerfile",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 45,
+      "ts": "2026-11-19T11:05:59.440+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/docker-compose.yml",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 46,
+      "ts": "2026-11-19T11:05:59.490+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/package.json",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 47,
+      "ts": "2026-11-19T11:05:59.540+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/composer.json",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 48,
+      "ts": "2026-11-19T11:05:59.590+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/composer.lock",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 49,
+      "ts": "2026-11-19T11:05:59.640+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/phpinfo.php",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 80,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 50,
+      "ts": "2026-11-19T11:05:59.690+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/info.php",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 51,
+      "ts": "2026-11-19T11:05:59.740+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/server-status",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 52,
+      "ts": "2026-11-19T11:05:59.790+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/server-info",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 53,
+      "ts": "2026-11-19T11:05:59.840+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/actuator/env",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 54,
+      "ts": "2026-11-19T11:05:59.890+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/actuator",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 55,
+      "ts": "2026-11-19T11:05:59.940+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/swagger.json",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 56,
+      "ts": "2026-11-19T11:05:59.990+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/openapi.json",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 57,
+      "ts": "2026-11-19T11:06:00.040+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/v2/api-docs",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 58,
+      "ts": "2026-11-19T11:06:00.090+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/crossdomain.xml",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 74,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 59,
+      "ts": "2026-11-19T11:06:00.140+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/clientaccesspolicy.xml",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 60,
+      "ts": "2026-11-19T11:06:00.190+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/static/app.js.map",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 96,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 61,
+      "ts": "2026-11-19T11:06:00.190+00:00",
+      "event": "module_end",
+      "module": "frontend"
+    },
+    {
+      "seq": 62,
+      "ts": "2026-11-19T11:06:00.240+00:00",
+      "event": "request",
+      "method": "OPTIONS",
+      "url": "http://127.0.0.1:43771/",
+      "ip": "127.0.0.1",
+      "status": 204,
+      "bytes": 0,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 63,
+      "ts": "2026-11-19T11:06:00.240+00:00",
+      "event": "module_end",
+      "module": "cors"
+    },
+    {
+      "seq": 64,
+      "ts": "2026-11-19T11:06:00.289+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/uploads/",
+      "ip": "127.0.0.1",
+      "status": 200,
+      "bytes": 158,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 65,
+      "ts": "2026-11-19T11:06:00.340+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/backup/",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 66,
+      "ts": "2026-11-19T11:06:00.390+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/backups/",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 67,
+      "ts": "2026-11-19T11:06:00.440+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/logs/",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 68,
+      "ts": "2026-11-19T11:06:00.490+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/files/",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 69,
+      "ts": "2026-11-19T11:06:00.540+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/tmp/",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 70,
+      "ts": "2026-11-19T11:06:00.590+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/.well-known/security.txt",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 1
+    },
+    {
+      "seq": 71,
+      "ts": "2026-11-19T11:06:00.640+00:00",
+      "event": "request",
+      "method": "GET",
+      "url": "http://127.0.0.1:43771/security.txt",
+      "ip": "127.0.0.1",
+      "status": 404,
+      "bytes": 35,
+      "truncated": false,
+      "incomplete": false,
+      "elapsed_ms": 0
+    },
+    {
+      "seq": 72,
+      "ts": "2026-11-19T11:06:00.640+00:00",
+      "event": "module_end",
+      "module": "exposure"
+    },
+    {
+      "seq": 73,
+      "ts": "2026-11-19T11:06:00.640+00:00",
+      "event": "module_start",
+      "module": "http_headers"
+    },
+    {
+      "seq": 74,
+      "ts": "2026-11-19T11:06:00.640+00:00",
+      "event": "module_end",
+      "module": "http_headers"
+    },
+    {
+      "seq": 75,
+      "ts": "2026-11-19T11:06:00.640+00:00",
+      "event": "module_start",
+      "module": "cookies"
+    },
+    {
+      "seq": 76,
+      "ts": "2026-11-19T11:06:00.641+00:00",
+      "event": "module_end",
+      "module": "cookies"
+    },
+    {
+      "seq": 77,
+      "ts": "2026-11-19T11:06:00.641+00:00",
+      "event": "scan_end",
+      "scan_id": "2c6e0b6163a8",
+      "status": "completed",
+      "findings": 52
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Aegis report - http://127.0.0.1:43771/</title>
+<style>
+:root{--bg:#fff;--fg:#1b1f24;--muted:#57606a;--card:#f6f8fa;--line:#d0d7de;--critical:#a40e26;--high:#cf222e;--medium:#bc4c00;--low:#9a6700;--informational:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--card:#161b22;--line:#30363d;--critical:#ff7b72;--high:#ff7b72;--medium:#ffa657;--low:#e3b341;--informational:#79c0ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 20px 64px}h1{margin:.2em 0}h2{margin-top:2em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+.muted{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{text-align:center}.stat b{display:block;font-size:1.6em}
+.badge{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:0 9px;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sev-critical{color:var(--critical)}.sev-high{color:var(--high)}.sev-medium{color:var(--medium)}.sev-low{color:var(--low)}.sev-informational{color:var(--informational)}
+article.finding{border:1px solid var(--line);border-left:5px solid currentColor;border-radius:6px;padding:12px 16px;margin:14px 0;background:var(--card);break-inside:avoid}
+article.finding h4{margin:.1em 0 .4em;color:var(--fg)}dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:.6em 0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--card)}
+code,.ev{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}.ev td:first-child{width:28%;color:var(--muted)}
+.warn{border-left:5px solid var(--medium)}ul{padding-left:1.2em}@media print{body{font-size:12px}.card,article.finding{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header>
+  <p class="muted">Aegis 0.1.0 &middot; Web Security Assessment Report</p>
+  <h1>http://127.0.0.1:43771/</h1>
+  <p class="muted">Scan 2c6e0b6163a8 &middot; 2026-11-19 11:05 &ndash; 11:06 UTC &middot; Status: <b>Completed</b>
+&middot; <span class="badge sev-medium">lab mode</span></p>
+</header>
+
+<h2>Executive summary</h2>
+<div class="card"><p>Aegis assessed http://127.0.0.1:43771/ between 2026-11-19 11:05 and 11:06 UTC using non-destructive checks only, after verifying authorization (lab attestation for 127.0.0.1). Scan status: completed. 33 finding(s) were recorded (2 critical, 5 high, 8 medium, 10 low, 8 informational); 8 of them require manual verification before they can be treated as confirmed. 8 OWASP category(ies) cannot be assessed without authorized manual or intrusive testing. This report is a snapshot from the scanner&#39;s vantage point and is not proof that the target is secure.</p></div>
+
+<h2>Overall security assessment</h2>
+<div class="card ">
+  <p style="font-size:1.25em;margin:.1em 0"><b>Action required</b></p>
+  <ul><li>4 confirmed finding(s) of High or Critical severity.</li></ul>
+  <p class="muted">This is a qualitative category, not a score. It describes what Aegis could observe with non-destructive checks (see methodology and coverage limitations below) and is not a guarantee of security.</p>
+</div>
+<div class="grid">
+<div class="card stat sev-critical"><b>2</b>critical</div><div class="card stat sev-high"><b>5</b>high</div><div class="card stat sev-medium"><b>8</b>medium</div><div class="card stat sev-low"><b>10</b>low</div><div class="card stat sev-informational"><b>8</b>informational</div></div>
+
+<h2>Scan details</h2>
+<table>
+<tr><th>Target</th><td>http://127.0.0.1:43771/</td></tr>
+<tr><th>Authorization</th><td>lab_attestation &mdash; 127.0.0.1 (verified 2026-11-19T11:05:57+00:00)</td></tr>
+<tr><th>Started / finished (UTC)</th><td>2026-11-19T11:05:57+00:00 / 2026-11-19T11:06:00+00:00</td></tr>
+<tr><th>Requests sent</th><td>60 &middot; pages fetched: 4 &middot; scripts: 2 &middot; fetch errors: 0</td></tr>
+</table>
+
+<h2>Findings</h2>
+<h3 class="sev-critical">Critical (2)</h3>
+<article class="finding sev-critical" id="F-0d82306824">
+  <h4>Environment or configuration file is publicly accessible</h4>
+  <p><span class="badge">critical</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">confirmed vulnerability</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-0d82306824</code> (AEG-EXP-002)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/.env</dd>
+<dt>Component</dt><dd>/.env</dd>    <dt>Explanation</dt><dd>A configuration file such as .env was served and its content matched the expected key=value format. Values are redacted in this report.</dd>
+    <dt>Potential impact</dt><dd>Such files commonly contain database passwords, API keys and signing secrets.</dd>
+    <dt>Remediation</dt><dd>Remove the file from the web root, rotate every secret it contained and block dotfiles at the server.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/538.html<br>https://cwe.mitre.org/data/definitions/200.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/.env</td></tr><tr><td>HTTP status</td><td>200</td></tr><tr><td>Content-Type</td><td>text/plain</td></tr><tr><td>Matched</td><td>2 KEY=VALUE line(s)</td></tr><tr><td>Variable names</td><td>APP_NAME, DB_PASSWORD</td></tr><tr><td>Secret-looking variables (values redacted)</td><td>DB_PASSWORD=****** (len=16)</td></tr></table>
+</article>
+<article class="finding sev-critical" id="F-0cf9645e02">
+  <h4>Credential or secret embedded in public content (Stripe live secret key)</h4>
+  <p><span class="badge">critical</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-0cf9645e02</code> (AEG-FE-003)</dd>
+    <dt>Category</dt><dd>Frontend Security &middot; frontend</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/static/app.js</dd>
+<dt>Component</dt><dd>Stripe live secret key</dd>    <dt>Explanation</dt><dd>A string matching a credential format was found in publicly served HTML/JavaScript. Aegis does not test or use it; the value is redacted.</dd>
+    <dt>Potential impact</dt><dd>If the credential is live and not intentionally public, it grants access to the associated service.</dd>
+    <dt>Remediation</dt><dd>Verify whether the secret is live, revoke and rotate it, and move secrets out of client code.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration; A07:2025 Authentication Failures</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/798.html<br>https://cwe.mitre.org/data/definitions/540.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Type</td><td>Stripe live secret key</td></tr><tr><td>Location</td><td>http://127.0.0.1:43771/static/app.js line 1</td></tr><tr><td>Value (redacted)</td><td>sk_l****** (len=32)</td></tr></table>
+</article>
+<h3 class="sev-high">High (5)</h3>
+<article class="finding sev-high" id="F-0775006429">
+  <h4>Arbitrary Origin is reflected with credentials allowed</h4>
+  <p><span class="badge">high</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-0775006429</code> (AEG-COR-001)</dd>
+    <dt>Category</dt><dd>CORS &middot; cors</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>CORS /</dd>    <dt>Explanation</dt><dd>The server echoes an unrelated Origin in Access-Control-Allow-Origin and sets Access-Control-Allow-Credentials: true. Impact depends on whether the endpoint returns user-specific data.</dd>
+    <dt>Potential impact</dt><dd>Any website could read authenticated responses on behalf of a logged-in visitor.</dd>
+    <dt>Remediation</dt><dd>Validate Origin against an exact allow-list; never reflect it blindly when credentials are allowed.</dd>
+    <dt>OWASP</dt><dd>A01:2025 Broken Access Control; A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/942.html<br>https://cwe.mitre.org/data/definitions/346.html<br>https://portswigger.net/web-security/cors</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Request Origin</td><td>https://aegis-cors-probe.invalid</td></tr><tr><td>Access-Control-Allow-Origin</td><td>https://aegis-cors-probe.invalid</td></tr><tr><td>Access-Control-Allow-Credentials</td><td>true</td></tr></table>
+</article>
+<article class="finding sev-high" id="F-7120d97271">
+  <h4>Origin &#39;null&#39; is allowed with credentials</h4>
+  <p><span class="badge">high</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-7120d97271</code> (AEG-COR-002)</dd>
+    <dt>Category</dt><dd>CORS &middot; cors</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>CORS / (null)</dd>    <dt>Explanation</dt><dd>Access-Control-Allow-Origin: null together with credentials can be abused from sandboxed iframes or data: URLs.</dd>
+    <dt>Potential impact</dt><dd>A hostile page can obtain a &#39;null&#39; origin and read credentialed responses.</dd>
+    <dt>Remediation</dt><dd>Remove &#39;null&#39; from the allow-list.</dd>
+    <dt>OWASP</dt><dd>A01:2025 Broken Access Control; A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/942.html<br>https://cwe.mitre.org/data/definitions/346.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Request Origin</td><td>null</td></tr><tr><td>Access-Control-Allow-Origin</td><td>null</td></tr><tr><td>Access-Control-Allow-Credentials</td><td>true</td></tr></table>
+</article>
+<article class="finding sev-high" id="F-e94d14f4b2">
+  <h4>Version-control metadata is publicly accessible</h4>
+  <p><span class="badge">high</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">confirmed vulnerability</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-e94d14f4b2</code> (AEG-EXP-001)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/.git/HEAD</dd>
+<dt>Component</dt><dd>/.git/HEAD</dd>    <dt>Explanation</dt><dd>Repository metadata (such as /.git/ or /.svn/) is served and its content matched the expected format.</dd>
+    <dt>Potential impact</dt><dd>Source code, history and embedded credentials may be recoverable.</dd>
+    <dt>Remediation</dt><dd>Remove VCS directories from the web root and block them at the web server.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/527.html<br>https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/.git/HEAD</td></tr><tr><td>HTTP status</td><td>200</td></tr><tr><td>Content-Type</td><td>text/plain</td></tr><tr><td>Matched</td><td>git HEAD format</td></tr><tr><td>Content</td><td>ref: refs/heads/main</td></tr></table>
+</article>
+<article class="finding sev-high" id="F-f4e07cf177">
+  <h4>Backup or database dump is publicly accessible</h4>
+  <p><span class="badge">high</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">confirmed vulnerability</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-f4e07cf177</code> (AEG-EXP-003)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/backup.sql</dd>
+<dt>Component</dt><dd>/backup.sql</dd>    <dt>Explanation</dt><dd>A file with a backup-style name was served and its leading bytes matched an archive or SQL dump signature. Only the first bytes were read.</dd>
+    <dt>Potential impact</dt><dd>Backups often contain complete source trees or databases.</dd>
+    <dt>Remediation</dt><dd>Remove backups from the web root; store them in non-public locations.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/530.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/backup.sql</td></tr><tr><td>HTTP status</td><td>200</td></tr><tr><td>Content-Type</td><td>application/sql</td></tr><tr><td>Matched</td><td>SQL dump content</td></tr><tr><td>Bytes inspected</td><td>49</td></tr></table>
+</article>
+<article class="finding sev-high" id="F-10ebf8df95">
+  <h4>Credentials or form data submitted over cleartext</h4>
+  <p><span class="badge">high</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">confirmed vulnerability</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-10ebf8df95</code> (AEG-FE-007)</dd>
+    <dt>Category</dt><dd>Frontend Security &middot; frontend</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>http://127.0.0.1:43771/login</dd>    <dt>Explanation</dt><dd>A form containing a password field is served over HTTP or posts to an http:// destination.</dd>
+    <dt>Potential impact</dt><dd>Credentials are sent unencrypted and can be intercepted.</dd>
+    <dt>Remediation</dt><dd>Serve the page over HTTPS and point the form action to an https:// URL.</dd>
+    <dt>OWASP</dt><dd>A04:2025 Cryptographic Failures; A07:2025 Authentication Failures</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/523.html<br>https://cwe.mitre.org/data/definitions/319.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Page</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Form action</td><td>http://127.0.0.1:43771/login</td></tr><tr><td>Method</td><td>POST</td></tr><tr><td>Why flagged</td><td>page served over HTTP</td></tr></table>
+</article>
+<h3 class="sev-medium">Medium (8)</h3>
+<article class="finding sev-medium" id="F-7aaee4e507">
+  <h4>Cookie without the HttpOnly attribute</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-7aaee4e507</code> (AEG-CKE-002)</dd>
+    <dt>Category</dt><dd>Cookie Security &middot; cookies</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>PHPSESSID</dd>    <dt>Explanation</dt><dd>The cookie is readable from JavaScript. For session-like cookies this raises the impact of any XSS flaw.</dd>
+    <dt>Potential impact</dt><dd>A script-injection bug could steal the cookie value.</dd>
+    <dt>Remediation</dt><dd>Set HttpOnly on cookies that scripts do not need to read.</dd>
+    <dt>OWASP</dt><dd>A07:2025 Authentication Failures; A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1004.html<br>https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Set-Cookie</td><td>PHPSESSID=&lt;redacted&gt;; path=/</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Session-like name (heuristic)</td><td>yes</td></tr></table>
+</article>
+<article class="finding sev-medium" id="F-78ed764c43">
+  <h4>Cookie without the HttpOnly attribute</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-78ed764c43</code> (AEG-CKE-002)</dd>
+    <dt>Category</dt><dd>Cookie Security &middot; cookies</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>remember_token</dd>    <dt>Explanation</dt><dd>The cookie is readable from JavaScript. For session-like cookies this raises the impact of any XSS flaw.</dd>
+    <dt>Potential impact</dt><dd>A script-injection bug could steal the cookie value.</dd>
+    <dt>Remediation</dt><dd>Set HttpOnly on cookies that scripts do not need to read.</dd>
+    <dt>OWASP</dt><dd>A07:2025 Authentication Failures; A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1004.html<br>https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Set-Cookie</td><td>remember_token=&lt;redacted&gt;; domain=demo.test; max-age=31536000; path=/</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Session-like name (heuristic)</td><td>yes</td></tr></table>
+</article>
+<article class="finding sev-medium" id="F-30a721fe23">
+  <h4>Directory listing is enabled</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-30a721fe23</code> (AEG-EXP-004)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/uploads/</dd>
+<dt>Component</dt><dd>/uploads/</dd>    <dt>Explanation</dt><dd>The server returned an automatic index of a directory.</dd>
+    <dt>Potential impact</dt><dd>Reveals file names and structure, often exposing files not meant to be public.</dd>
+    <dt>Remediation</dt><dd>Disable directory indexing (for example &#39;Options -Indexes&#39; or &#39;autoindex off&#39;).</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/548.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/uploads/</td></tr><tr><td>HTTP status</td><td>200</td></tr><tr><td>Content-Type</td><td>text/html</td></tr><tr><td>Matched</td><td>automatic directory index markup</td></tr></table>
+</article>
+<article class="finding sev-medium" id="F-741b6d400d">
+  <h4>Debug or status endpoint is publicly accessible</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-741b6d400d</code> (AEG-EXP-005)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/phpinfo.php</dd>
+<dt>Component</dt><dd>/phpinfo.php</dd>    <dt>Explanation</dt><dd>An endpoint that exposes runtime or configuration details (phpinfo, server-status, actuator) is reachable without authentication.</dd>
+    <dt>Potential impact</dt><dd>Discloses software versions, paths and sometimes environment values.</dd>
+    <dt>Remediation</dt><dd>Restrict these endpoints to internal networks or authenticated administrators.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/497.html<br>https://cwe.mitre.org/data/definitions/215.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/phpinfo.php</td></tr><tr><td>HTTP status</td><td>200</td></tr><tr><td>Content-Type</td><td>text/html</td></tr><tr><td>Matched</td><td>phpinfo() output</td></tr></table>
+</article>
+<article class="finding sev-medium" id="F-0932166bdb">
+  <h4>Permissive cross-domain policy file</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-0932166bdb</code> (AEG-EXP-010)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/crossdomain.xml</dd>
+<dt>Component</dt><dd>/crossdomain.xml</dd>    <dt>Explanation</dt><dd>crossdomain.xml or clientaccesspolicy.xml allows access from any domain.</dd>
+    <dt>Potential impact</dt><dd>Legacy plugins could read site content from any origin.</dd>
+    <dt>Remediation</dt><dd>Remove the file or restrict allowed domains.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/942.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/crossdomain.xml</td></tr><tr><td>HTTP status</td><td>200</td></tr><tr><td>Content-Type</td><td>text/xml</td></tr><tr><td>Matched</td><td>allow-access-from domain=&#34;*&#34;</td></tr></table>
+</article>
+<article class="finding sev-medium" id="F-9ca5470316">
+  <h4>Front-end library version with known vulnerabilities (jquery 1.12.4)</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-9ca5470316</code> (AEG-FE-001)</dd>
+    <dt>Category</dt><dd>Frontend Security &middot; frontend</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>jquery 1.12.4</dd>    <dt>Explanation</dt><dd>A JavaScript library version visible in a URL or banner matches an entry in Aegis&#39; built-in advisory list. Whether the flaw is reachable depends on how the application uses the library.</dd>
+    <dt>Potential impact</dt><dd>Known flaws in client-side libraries may be exploitable in affected code paths.</dd>
+    <dt>Remediation</dt><dd>Upgrade to a fixed version and run a dedicated SCA tool (npm audit, OSV-Scanner) against the source tree.</dd>
+    <dt>OWASP</dt><dd>A03:2025 Software Supply Chain Failures</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1395.html<br>https://osv.dev/</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Detected library</td><td>jquery 1.12.4</td></tr><tr><td>Detection</td><td>URL: http://127.0.0.1:43771/static/jquery-1.12.4.min.js; banner: http://127.0.0.1:43771/static/jquery-1.12.4.min.js</td></tr><tr><td>CVE-2015-9251</td><td>XSS when a cross-domain Ajax response with text/javascript is auto-evaluated (fixed in 3.0.0)</td></tr><tr><td>CVE-2019-11358</td><td>prototype pollution through jQuery.extend(true, ...) (fixed in 3.4.0)</td></tr><tr><td>CVE-2020-11022, CVE-2020-11023</td><td>XSS when untrusted HTML is passed to DOM manipulation methods (fixed in 3.5.0)</td></tr></table>
+</article>
+<article class="finding sev-medium" id="F-a34346a746">
+  <h4>Credential or secret embedded in public content (AWS access key ID)</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: medium</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-a34346a746</code> (AEG-FE-003)</dd>
+    <dt>Category</dt><dd>Frontend Security &middot; frontend</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/static/app.js</dd>
+<dt>Component</dt><dd>AWS access key ID</dd>    <dt>Explanation</dt><dd>A string matching a credential format was found in publicly served HTML/JavaScript. Aegis does not test or use it; the value is redacted.</dd>
+    <dt>Potential impact</dt><dd>If the credential is live and not intentionally public, it grants access to the associated service.</dd>
+    <dt>Remediation</dt><dd>Verify whether the secret is live, revoke and rotate it, and move secrets out of client code.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration; A07:2025 Authentication Failures</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/798.html<br>https://cwe.mitre.org/data/definitions/540.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Type</td><td>AWS access key ID</td></tr><tr><td>Location</td><td>http://127.0.0.1:43771/static/app.js line 1</td></tr><tr><td>Value (redacted)</td><td>AKIA****** (len=20)</td></tr></table>
+</article>
+<article class="finding sev-medium" id="F-bdc4885012">
+  <h4>JavaScript source map is publicly accessible</h4>
+  <p><span class="badge">medium</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-bdc4885012</code> (AEG-FE-004)</dd>
+    <dt>Category</dt><dd>Frontend Security &middot; frontend</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/static/app.js.map</dd>
+<dt>Component</dt><dd>http://127.0.0.1:43771/static/app.js.map</dd>    <dt>Explanation</dt><dd>A .map file referenced by a script is served and parses as a source map. Only its first bytes were read.</dd>
+    <dt>Potential impact</dt><dd>Original source code structure (and often full source) can be reconstructed, easing vulnerability research.</dd>
+    <dt>Remediation</dt><dd>Do not deploy source maps to production, or serve them only to authenticated developers.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/540.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Source map</td><td>http://127.0.0.1:43771/static/app.js.map</td></tr><tr><td>Referenced by</td><td>http://127.0.0.1:43771/static/app.js</td></tr><tr><td>Referenced via</td><td>sourceMappingURL comment</td></tr><tr><td>sourcesContent seen in first bytes</td><td>yes</td></tr><tr><td>Bytes inspected</td><td>96</td></tr></table>
+</article>
+<h3 class="sev-low">Low (10)</h3>
+<article class="finding sev-low" id="F-4a63790532">
+  <h4>Long-lived session-like cookie</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: low</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-4a63790532</code> (AEG-CKE-007)</dd>
+    <dt>Category</dt><dd>Cookie Security &middot; cookies</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>remember_token</dd>    <dt>Explanation</dt><dd>A cookie that looks like a session identifier persists for more than 30 days (name-based heuristic).</dd>
+    <dt>Potential impact</dt><dd>Stolen long-lived session identifiers remain useful for a long time.</dd>
+    <dt>Remediation</dt><dd>Use session cookies or short lifetimes with server-side expiry and rotation.</dd>
+    <dt>OWASP</dt><dd>A07:2025 Authentication Failures</dd>
+    <dt>References</dt><dd>https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Set-Cookie</td><td>remember_token=&lt;redacted&gt;; domain=demo.test; max-age=31536000; path=/</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Session-like name (heuristic)</td><td>yes</td></tr><tr><td>Lifetime (days)</td><td>365</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-a101ebb63e">
+  <h4>Dynamic CORS response lacks &#39;Vary: Origin&#39;</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-a101ebb63e</code> (AEG-COR-006)</dd>
+    <dt>Category</dt><dd>CORS &middot; cors</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>CORS /</dd>    <dt>Explanation</dt><dd>Access-Control-Allow-Origin varies with the request Origin but the response does not declare Vary: Origin.</dd>
+    <dt>Potential impact</dt><dd>A shared cache may serve a response with the wrong CORS headers to other origins.</dd>
+    <dt>Remediation</dt><dd>Add Vary: Origin to responses that depend on the Origin header.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#access-control-allow-origin</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Vary</td><td>absent</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-d5c8f6c4b3">
+  <h4>Permissive CORS preflight</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: medium</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-d5c8f6c4b3</code> (AEG-COR-007)</dd>
+    <dt>Category</dt><dd>CORS &middot; cors</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>CORS preflight /</dd>    <dt>Explanation</dt><dd>The preflight response reflects arbitrary origins, allows state-changing methods, or echoes arbitrary request headers.</dd>
+    <dt>Potential impact</dt><dd>Widens the cross-origin attack surface beyond what the application likely needs.</dd>
+    <dt>Remediation</dt><dd>Allow only required methods and headers for explicitly trusted origins.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#preflighted_requests<br>https://cwe.mitre.org/data/definitions/942.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>URL</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Allow-Origin</td><td>https://aegis-cors-probe.invalid</td></tr><tr><td>Allow-Methods</td><td>GET, POST, PUT, DELETE</td></tr><tr><td>Allow-Headers</td><td>authorization, x-aegis-probe</td></tr><tr><td>Observations</td><td>allows state-changing methods (DELETE, PUT); accepts arbitrary request headers; reflects an arbitrary Origin</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-b90bd68e32">
+  <h4>Third-party resource loaded without Subresource Integrity</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-b90bd68e32</code> (AEG-FE-005)</dd>
+    <dt>Category</dt><dd>Frontend Security &middot; frontend</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>https://cdn.thirdparty.test/lib.js</dd>    <dt>Explanation</dt><dd>A script or stylesheet from another origin has no integrity attribute.</dd>
+    <dt>Potential impact</dt><dd>If the third party is compromised, malicious code runs with full access to the page.</dd>
+    <dt>Remediation</dt><dd>Add integrity and crossorigin attributes, or self-host the resource.</dd>
+    <dt>OWASP</dt><dd>A08:2025 Software or Data Integrity Failures; A03:2025 Software Supply Chain Failures</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/353.html<br>https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Resource</td><td>https://cdn.thirdparty.test/lib.js</td></tr><tr><td>Element</td><td>script</td></tr><tr><td>Found on</td><td>http://127.0.0.1:43771/</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-2de360cf1c">
+  <h4>Potential DOM-based injection pattern</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: low</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-2de360cf1c</code> (AEG-FE-008)</dd>
+    <dt>Category</dt><dd>Frontend Security &middot; frontend</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/static/app.js</dd>
+<dt>Component</dt><dd>http://127.0.0.1:43771/static/app.js</dd>    <dt>Explanation</dt><dd>Script code appears to pass an attacker-controllable browser source (location, referrer, window.name) into an HTML/code sink. This is a static heuristic.</dd>
+    <dt>Potential impact</dt><dd>If data flows unsanitised from source to sink, DOM-based XSS is possible.</dd>
+    <dt>Remediation</dt><dd>Review the code path; use textContent, safe templating or a sanitiser such as DOMPurify.</dd>
+    <dt>OWASP</dt><dd>A05:2025 Injection</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/79.html<br>https://cheatsheetseries.owasp.org/cheatsheets/DOM_based_XSS_Prevention_Cheat_Sheet.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Location</td><td>http://127.0.0.1:43771/static/app.js</td></tr><tr><td>Sink/source #1</td><td>.innerHTML = &lt;- location.hash</td></tr><tr><td>Snippet</td><td>var aws=&#34;...&#34;; var s=&#34;...&#34;; document.getElementById(&#34;x&#34;).innerHTML = location.hash.substring(1); //# sourceMappingURL=app.js.map</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-8a388dbed7">
+  <h4>Content-Security-Policy header is missing</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-8a388dbed7</code> (AEG-HDR-001)</dd>
+    <dt>Category</dt><dd>HTTP Security Headers &middot; http_headers</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/<br><span class="muted">also: http://127.0.0.1:43771/login</span></dd>
+    <dt>Explanation</dt><dd>HTML responses carry no Content-Security-Policy. A missing header is a defence-in-depth gap, not proof of an exploitable flaw.</dd>
+    <dt>Potential impact</dt><dd>If an XSS flaw exists elsewhere, there is no policy to limit its impact.</dd>
+    <dt>Remediation</dt><dd>Define a CSP that restricts script sources (prefer nonces/hashes) and test it in report-only mode first.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP<br>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Checked URL</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Header</td><td>Content-Security-Policy absent</td></tr><tr><td>Checked URL</td><td>http://127.0.0.1:43771/login</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-f66ba2e6aa">
+  <h4>Clickjacking protection is missing</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: medium</span>
+     <span class="badge muted">potential vulnerability</span>
+     <span class="badge muted">needs manual verification</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-f66ba2e6aa</code> (AEG-HDR-004)</dd>
+    <dt>Category</dt><dd>HTTP Security Headers &middot; http_headers</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/<br><span class="muted">also: http://127.0.0.1:43771/login</span></dd>
+    <dt>Explanation</dt><dd>Neither X-Frame-Options nor CSP frame-ancestors was found. Exploitability depends on whether the framed pages perform sensitive actions.</dd>
+    <dt>Potential impact</dt><dd>Pages could be embedded in a hostile site to trick users into clicking hidden controls.</dd>
+    <dt>Remediation</dt><dd>Send Content-Security-Policy: frame-ancestors &#39;none&#39; (or &#39;self&#39;), optionally with X-Frame-Options: DENY.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1021.html<br>https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>X-Frame-Options</td><td>absent</td></tr><tr><td>CSP frame-ancestors</td><td>absent</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-99932b9ed8">
+  <h4>X-Content-Type-Options: nosniff is missing</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-99932b9ed8</code> (AEG-HDR-005)</dd>
+    <dt>Category</dt><dd>HTTP Security Headers &middot; http_headers</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/<br><span class="muted">also: http://127.0.0.1:43771/login</span></dd>
+    <dt>Explanation</dt><dd>Responses do not set X-Content-Type-Options to nosniff.</dd>
+    <dt>Potential impact</dt><dd>Browsers may MIME-sniff responses and execute content as a different type than declared.</dd>
+    <dt>Remediation</dt><dd>Send X-Content-Type-Options: nosniff and set accurate Content-Type headers.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options<br>https://cwe.mitre.org/data/definitions/693.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>X-Content-Type-Options</td><td>absent</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-0e1704f447">
+  <h4>Server technology or version disclosed</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-0e1704f447</code> (AEG-HDR-009)</dd>
+    <dt>Category</dt><dd>HTTP Security Headers &middot; http_headers</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/robots.txt</dd>
+<dt>Component</dt><dd>Server</dd>    <dt>Explanation</dt><dd>Response headers reveal the server software and/or its version.</dd>
+    <dt>Potential impact</dt><dd>Version information helps attackers pick known exploits; it is not itself a vulnerability.</dd>
+    <dt>Remediation</dt><dd>Remove or genericise Server, X-Powered-By and similar headers.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/200.html<br>https://owasp.org/www-project-secure-headers/</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Server</td><td>Apache/2.2.15 (CentOS)</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/robots.txt</td></tr></table>
+</article>
+<article class="finding sev-low" id="F-a9442d151c">
+  <h4>Server technology or version disclosed</h4>
+  <p><span class="badge">low</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">security misconfiguration</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-a9442d151c</code> (AEG-HDR-009)</dd>
+    <dt>Category</dt><dd>HTTP Security Headers &middot; http_headers</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/robots.txt</dd>
+<dt>Component</dt><dd>x-powered-by</dd>    <dt>Explanation</dt><dd>Response headers reveal the server software and/or its version.</dd>
+    <dt>Potential impact</dt><dd>Version information helps attackers pick known exploits; it is not itself a vulnerability.</dd>
+    <dt>Remediation</dt><dd>Remove or genericise Server, X-Powered-By and similar headers.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/200.html<br>https://owasp.org/www-project-secure-headers/</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>x-powered-by</td><td>PHP/5.3.3</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/robots.txt</td></tr></table>
+</article>
+<h3 class="sev-informational">Informational (8)</h3>
+<article class="finding sev-informational" id="F-52d10a5ee7">
+  <h4>Cookie without a SameSite attribute</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-52d10a5ee7</code> (AEG-CKE-003)</dd>
+    <dt>Category</dt><dd>Cookie Security &middot; cookies</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>PHPSESSID</dd>    <dt>Explanation</dt><dd>No SameSite attribute is set; modern browsers default to Lax but older ones do not.</dd>
+    <dt>Potential impact</dt><dd>Where the default is not applied, cross-site requests include the cookie (CSRF exposure).</dd>
+    <dt>Remediation</dt><dd>Set SameSite=Lax or Strict explicitly (None only with Secure and a documented need).</dd>
+    <dt>OWASP</dt><dd>A07:2025 Authentication Failures; A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1275.html<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Set-Cookie</td><td>PHPSESSID=&lt;redacted&gt;; path=/</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Session-like name (heuristic)</td><td>yes</td></tr></table>
+</article>
+<article class="finding sev-informational" id="F-e597d2d654">
+  <h4>Cookie without a SameSite attribute</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-e597d2d654</code> (AEG-CKE-003)</dd>
+    <dt>Category</dt><dd>Cookie Security &middot; cookies</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>remember_token</dd>    <dt>Explanation</dt><dd>No SameSite attribute is set; modern browsers default to Lax but older ones do not.</dd>
+    <dt>Potential impact</dt><dd>Where the default is not applied, cross-site requests include the cookie (CSRF exposure).</dd>
+    <dt>Remediation</dt><dd>Set SameSite=Lax or Strict explicitly (None only with Secure and a documented need).</dd>
+    <dt>OWASP</dt><dd>A07:2025 Authentication Failures; A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1275.html<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Set-Cookie</td><td>remember_token=&lt;redacted&gt;; domain=demo.test; max-age=31536000; path=/</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Session-like name (heuristic)</td><td>yes</td></tr></table>
+</article>
+<article class="finding sev-informational" id="F-c09bc9bf47">
+  <h4>Cookie without a SameSite attribute</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-c09bc9bf47</code> (AEG-CKE-003)</dd>
+    <dt>Category</dt><dd>Cookie Security &middot; cookies</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>theme</dd>    <dt>Explanation</dt><dd>No SameSite attribute is set; modern browsers default to Lax but older ones do not.</dd>
+    <dt>Potential impact</dt><dd>Where the default is not applied, cross-site requests include the cookie (CSRF exposure).</dd>
+    <dt>Remediation</dt><dd>Set SameSite=Lax or Strict explicitly (None only with Secure and a documented need).</dd>
+    <dt>OWASP</dt><dd>A07:2025 Authentication Failures; A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1275.html<br>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Set-Cookie</td><td>theme=&lt;redacted&gt;; path=/</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Session-like name (heuristic)</td><td>no</td></tr></table>
+</article>
+<article class="finding sev-informational" id="F-773f3a99d0">
+  <h4>Session-like cookie is scoped to the parent domain</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: medium</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-773f3a99d0</code> (AEG-CKE-006)</dd>
+    <dt>Category</dt><dd>Cookie Security &middot; cookies</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/</dd>
+<dt>Component</dt><dd>remember_token</dd>    <dt>Explanation</dt><dd>The Domain attribute makes the cookie available to every subdomain.</dd>
+    <dt>Potential impact</dt><dd>A compromised or untrusted subdomain can read or overwrite the cookie.</dd>
+    <dt>Remediation</dt><dd>Omit Domain so the cookie is host-only, or use the __Host- prefix.</dd>
+    <dt>OWASP</dt><dd>A07:2025 Authentication Failures</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/1275.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Set-Cookie</td><td>remember_token=&lt;redacted&gt;; domain=demo.test; max-age=31536000; path=/</td></tr><tr><td>Seen at</td><td>http://127.0.0.1:43771/</td></tr><tr><td>Session-like name (heuristic)</td><td>yes</td></tr></table>
+</article>
+<article class="finding sev-informational" id="F-3d6f1f6b86">
+  <h4>robots.txt names sensitive-looking paths</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-3d6f1f6b86</code> (AEG-EXP-011)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/robots.txt</dd>
+    <dt>Explanation</dt><dd>robots.txt lists paths such as admin, backup or config. Aegis did not request them.</dd>
+    <dt>Potential impact</dt><dd>Advertises paths that someone might want to examine; robots.txt is not an access control.</dd>
+    <dt>Remediation</dt><dd>Protect sensitive paths with authentication rather than hiding them.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://cwe.mitre.org/data/definitions/200.html</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Disallow entries</td><td>/admin/, /backup/</td></tr><tr><td>Note</td><td>these paths were not requested</td></tr></table>
+</article>
+<article class="finding sev-informational" id="F-3217293fd4">
+  <h4>No security.txt published</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-3217293fd4</code> (AEG-EXP-012)</dd>
+    <dt>Category</dt><dd>Information Exposure &middot; exposure</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/.well-known/security.txt</dd>
+    <dt>Explanation</dt><dd>/.well-known/security.txt (RFC 9116) was not found.</dd>
+    <dt>Potential impact</dt><dd>Researchers lack a documented channel to report vulnerabilities.</dd>
+    <dt>Remediation</dt><dd>Publish a security.txt with a contact and expiry.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://www.rfc-editor.org/rfc/rfc9116</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Checked</td><td>/.well-known/security.txt and /security.txt</td></tr></table>
+</article>
+<article class="finding sev-informational" id="F-17104ee338">
+  <h4>Referrer-Policy is missing or unsafe</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-17104ee338</code> (AEG-HDR-006)</dd>
+    <dt>Category</dt><dd>HTTP Security Headers &middot; http_headers</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/<br><span class="muted">also: http://127.0.0.1:43771/login</span></dd>
+    <dt>Explanation</dt><dd>No Referrer-Policy is set, or it uses a value that leaks full URLs cross-origin.</dd>
+    <dt>Potential impact</dt><dd>Full URLs (which may contain tokens or identifiers) can be sent to third parties.</dd>
+    <dt>Remediation</dt><dd>Send Referrer-Policy: strict-origin-when-cross-origin (or stricter).</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Referrer-Policy</td><td>absent</td></tr></table>
+</article>
+<article class="finding sev-informational" id="F-5e086c73d5">
+  <h4>Permissions-Policy is missing</h4>
+  <p><span class="badge">informational</span> <span class="badge muted">confidence: high</span>
+     <span class="badge muted">informational observation</span>
+     <span class="badge muted">confirmed</span></p>
+  <dl>
+    <dt>Finding ID</dt><dd><code>F-5e086c73d5</code> (AEG-HDR-007)</dd>
+    <dt>Category</dt><dd>HTTP Security Headers &middot; http_headers</dd>
+    <dt>Affected URL</dt><dd>http://127.0.0.1:43771/<br><span class="muted">also: http://127.0.0.1:43771/login</span></dd>
+    <dt>Explanation</dt><dd>No Permissions-Policy header restricts powerful browser features.</dd>
+    <dt>Potential impact</dt><dd>Embedded third-party content may request features (camera, geolocation) the site never needs.</dd>
+    <dt>Remediation</dt><dd>Send a Permissions-Policy that disables features the application does not use.</dd>
+    <dt>OWASP</dt><dd>A02:2025 Security Misconfiguration</dd>
+    <dt>References</dt><dd>https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy</dd>
+  </dl>
+  <table class="ev"><caption class="muted" style="text-align:left">Evidence</caption>
+<tr><td>Permissions-Policy</td><td>absent</td></tr></table>
+</article>
+
+<h2>Checks not completed or requiring manual assessment</h2>
+<table><tr><th>Check</th><th>Status</th><th>Detail</th></tr>
+<tr><td>CAA<br><span class="muted"><code>dns.caa</code></span></td><td>skipped</td><td>no DNS resolver configured or target is a lab/IP target</td></tr><tr><td>Certificate Transparency lookup<br><span class="muted"><code>dns.ct</code></span></td><td>skipped</td><td>not implemented in this release (would need third-party CT log queries)</td></tr><tr><td>DKIM<br><span class="muted"><code>dns.dkim</code></span></td><td>skipped</td><td>no DNS resolver configured or target is a lab/IP target</td></tr><tr><td>DMARC<br><span class="muted"><code>dns.dmarc</code></span></td><td>skipped</td><td>no DNS resolver configured or target is a lab/IP target</td></tr><tr><td>DNSSEC<br><span class="muted"><code>dns.dnssec</code></span></td><td>skipped</td><td>no DNS resolver configured or target is a lab/IP target</td></tr><tr><td>SPF<br><span class="muted"><code>dns.spf</code></span></td><td>skipped</td><td>no DNS resolver configured or target is a lab/IP target</td></tr><tr><td>Subdomain enumeration<br><span class="muted"><code>dns.subdomains</code></span></td><td>skipped</td><td>out of scope: only the explicitly authorised host/domain is assessed</td></tr><tr><td>DOM source-to-sink heuristics<br><span class="muted"><code>frontend.dom</code></span></td><td>partial</td><td>static pattern matching on first-party scripts only; data flow was not analysed and DOM-based XSS cannot be confirmed without executing the page</td></tr><tr><td>Library versions<br><span class="muted"><code>frontend.libraries</code></span></td><td>partial</td><td>1 versioned librar(ies) identified; compared with a small built-in advisory snapshot (use a dedicated SCA tool for full coverage)</td></tr><tr><td>A01:2025 Broken Access Control<br><span class="muted"><code>owasp.A01</code></span></td><td>manual assessment required</td><td>Observes CORS policy, exposed files and directory listings. Authorization logic, IDOR and privilege escalation (and server-side request forgery, now part of this category) need authenticated, authorized manual testing.</td></tr><tr><td>A03:2025 Software Supply Chain Failures<br><span class="muted"><code>owasp.A03</code></span></td><td>manual assessment required</td><td>Detects client-side libraries with a version visible in URLs or banners and compares them with a small built-in advisory list. Server-side dependencies and build pipelines are not visible.</td></tr><tr><td>A05:2025 Injection<br><span class="muted"><code>owasp.A05</code></span></td><td>manual assessment required</td><td>Injection flaws (SQLi, XSS, command injection) cannot be established without sending attack payloads. Only heuristic DOM source-to-sink patterns are reported, as potential issues needing review.</td></tr><tr><td>A06:2025 Insecure Design<br><span class="muted"><code>owasp.A06</code></span></td><td>manual assessment required</td><td>Insecure design is a property of requirements and architecture; it needs threat modelling and manual review.</td></tr><tr><td>A07:2025 Authentication Failures<br><span class="muted"><code>owasp.A07</code></span></td><td>manual assessment required</td><td>Cookie flags and credentials sent over cleartext are observed. Password policy, MFA, lockout and session handling require authorized interactive testing (brute-force testing is out of scope by design).</td></tr><tr><td>A08:2025 Software or Data Integrity Failures<br><span class="muted"><code>owasp.A08</code></span></td><td>manual assessment required</td><td>Subresource Integrity usage and mixed content are checked. CI/CD and update-mechanism integrity are not visible.</td></tr><tr><td>A09:2025 Logging &amp; Alerting Failures<br><span class="muted"><code>owasp.A09</code></span></td><td>manual assessment required</td><td>Logging and alerting are internal controls and cannot be observed from outside.</td></tr><tr><td>A10:2025 Mishandling of Exceptional Conditions<br><span class="muted"><code>owasp.A10</code></span></td><td>manual assessment required</td><td>Error-handling robustness needs fault-injection style testing, which is excluded. Verbose error pages are only noticed incidentally.</td></tr><tr><td>HSTS<br><span class="muted"><code>transport.hsts</code></span></td><td>not applicable</td><td>the authorised scope contains no HTTPS origin (custom plain-HTTP port)</td></tr><tr><td>HTTP to HTTPS redirect<br><span class="muted"><code>transport.redirect</code></span></td><td>not applicable</td><td>the authorised scope contains no HTTPS origin (custom plain-HTTP port)</td></tr><tr><td>TLS configuration<br><span class="muted"><code>transport.tls</code></span></td><td>not applicable</td><td>the authorised scope contains no HTTPS origin (custom plain-HTTP port)</td></tr></table>
+
+<h2>OWASP Top 10 coverage (OWASP Top 10:2025)</h2>
+<table><tr><th>Category</th><th>Coverage</th><th>Findings</th><th>Notes</th></tr>
+<tr><td>A01:2025 Broken Access Control</td><td>Partially covered</td><td>2</td><td>Observes CORS policy, exposed files and directory listings. Authorization logic, IDOR and privilege escalation (and server-side request forgery, now part of this category) need authenticated, authorized manual testing.</td></tr><tr><td>A02:2025 Security Misconfiguration</td><td>Substantially covered (non-intrusive checks)</td><td>27</td><td>Security headers, cookie attributes, CORS, server banners, exposed configuration/debug endpoints, directory listing and DNS mail-security records.</td></tr><tr><td>A03:2025 Software Supply Chain Failures</td><td>Partially covered</td><td>2</td><td>Detects client-side libraries with a version visible in URLs or banners and compares them with a small built-in advisory list. Server-side dependencies and build pipelines are not visible.</td></tr><tr><td>A04:2025 Cryptographic Failures</td><td>Substantially covered (non-intrusive checks)</td><td>1</td><td>TLS certificate validity, protocol versions, negotiated cipher, HSTS, cookie Secure flag and secrets embedded in public JavaScript. Application-level cryptography is not observable.</td></tr><tr><td>A05:2025 Injection</td><td>Not testable without intrusive testing</td><td>1</td><td>Injection flaws (SQLi, XSS, command injection) cannot be established without sending attack payloads. Only heuristic DOM source-to-sink patterns are reported, as potential issues needing review.</td></tr><tr><td>A06:2025 Insecure Design</td><td>Not testable without intrusive testing</td><td>0</td><td>Insecure design is a property of requirements and architecture; it needs threat modelling and manual review.</td></tr><tr><td>A07:2025 Authentication Failures</td><td>Partially covered</td><td>10</td><td>Cookie flags and credentials sent over cleartext are observed. Password policy, MFA, lockout and session handling require authorized interactive testing (brute-force testing is out of scope by design).</td></tr><tr><td>A08:2025 Software or Data Integrity Failures</td><td>Partially covered</td><td>1</td><td>Subresource Integrity usage and mixed content are checked. CI/CD and update-mechanism integrity are not visible.</td></tr><tr><td>A09:2025 Logging &amp; Alerting Failures</td><td>Not testable without intrusive testing</td><td>0</td><td>Logging and alerting are internal controls and cannot be observed from outside.</td></tr><tr><td>A10:2025 Mishandling of Exceptional Conditions</td><td>Not testable without intrusive testing</td><td>0</td><td>Error-handling robustness needs fault-injection style testing, which is excluded. Verbose error pages are only noticed incidentally.</td></tr></table>
+
+<h2>Coverage limitations</h2>
+<ul><li>Aegis performs passive inspection and a bounded number of non-destructive GET, HEAD and OPTIONS requests. It cannot discover every vulnerability and makes no claim to.</li><li>No attack payloads are sent. Injection flaws (SQLi, XSS, command injection, XXE, SSRF), authentication and authorization bypass, business-logic flaws and race conditions are not tested and need authorized manual assessment.</li><li>Authenticated areas are not assessed: no credentials are used or attempted, so anything behind a login is out of coverage.</li><li>JavaScript is not executed. Client-rendered content, runtime behaviour and DOM state are not observed; the crawler follows static links only, within the configured depth and URL limits.</li><li>Library vulnerability data is a small built-in snapshot of well-known advisories, not a vulnerability database.</li><li>TLS observations are made from the scanner&#39;s network position; CDNs or load balancers may present other configurations elsewhere.</li><li>DNS results come from the configured recursive resolver. DNSSEC is checked for presence only (no signature validation) and DKIM selectors cannot be enumerated, so only common selector names were tried.</li><li>Certificate Transparency queries and subdomain enumeration are not performed. Only the explicitly authorized host is assessed.</li><li>Only HTTP/1.1 is spoken. HTTP/2 and HTTP/3 specific issues, WAF behaviour and rate-limit-triggered content changes are not assessed.</li><li>A report without findings is not proof that the target is secure.</li></ul>
+
+<h2>Scoring methodology</h2>
+<ul><li>Severity expresses potential impact and the conditions needed to exploit an issue. It is assigned per rule, adjusted where the evidence justifies it (for example a session-like cookie lacking HttpOnly is rated higher than a preference cookie), and never raised merely because a header is missing.</li><li>Confidence expresses how sure Aegis is that its observation is accurate, not how severe the issue is. Heuristic rules (name-based session detection, pattern-based secret and DOM-sink detection) carry Low or Medium confidence.</li><li>Finding type separates a confirmed vulnerability, a potential vulnerability (needs manual verification), a security misconfiguration and an informational observation. Aegis reports &#39;confirmed&#39; only where the observation itself proves the issue (for example a served .git/HEAD file); it never exploits anything to confirm.</li><li>The overall assessment is a qualitative category derived from explicit rules, not a numeric score: &#39;Action required&#39; = at least one confirmed High/Critical finding; &#39;Review recommended&#39; = a High/Critical potential issue or any Medium finding; &#39;Hardening advised&#39; = Low findings only; &#39;No significant findings&#39; = nothing above informational. An incomplete scan is labelled as such. No category is a guarantee of security.</li><li>Findings are deduplicated by rule, component and scope (for origin-wide issues such as a missing header, one finding lists the affected URLs). Finding IDs are stable hashes, so the same issue keeps the same ID across scans.</li></ul>
+<table><tr><th>Severity</th><th>Meaning</th></tr><tr><td class="sev-critical">critical</td><td>Direct exposure of secrets or data, or an issue enabling compromise with little or no further condition.</td></tr><tr><td class="sev-high">high</td><td>A serious weakness with significant impact; exploitation is plausible but may depend on application context.</td></tr><tr><td class="sev-medium">medium</td><td>A weakness that meaningfully reduces security and typically needs additional conditions to be exploited.</td></tr><tr><td class="sev-low">low</td><td>A hardening gap or limited-impact issue that is not directly exploitable on its own.</td></tr><tr><td class="sev-informational">informational</td><td>An observation with no direct security impact, provided for awareness.</td></tr></table>
+
+<h2>Scan configuration</h2>
+<table><tr><th>requests_per_second</th><td>20</td></tr><tr><th>max_concurrency</th><td>4</td></tr><tr><th>max_requests</th><td>400</td></tr><tr><th>connect_timeout</th><td>5.0</td></tr><tr><th>read_timeout</th><td>10.0</td></tr><tr><th>total_timeout</th><td>20.0</td></tr><tr><th>scan_timeout</th><td>900.0</td></tr><tr><th>max_response_bytes</th><td>1000000</td></tr><tr><th>max_redirects</th><td>5</td></tr><tr><th>max_crawl_depth</th><td>2</td></tr><tr><th>max_urls</th><td>40</td></tr><tr><th>max_js_files</th><td>15</td></tr><tr><th>respect_robots_txt</th><td>True</td></tr><tr><th>probe_well_known_paths</th><td>True</td></tr><tr><th>cors_probe_limit</th><td>4</td></tr><tr><th>enabled_modules</th><td>None</td></tr><tr><th>disabled_modules</th><td>[]</td></tr><tr><th>lab_mode</th><td>True</td></tr><tr><th>dns_servers</th><td>[]</td></tr><tr><th>dns_timeout</th><td>3.0</td></tr><tr><th>dkim_selectors</th><td>[&#39;default&#39;, &#39;google&#39;, &#39;selector1&#39;, &#39;selector2&#39;, &#39;k1&#39;, &#39;s1&#39;, &#39;s2&#39;, &#39;mail&#39;, &#39;dkim&#39;, &#39;smtp&#39;]</td></tr><tr><th>user_agent</th><td>Aegis-Scanner/0.1.0 (authorized security assessment)</td></tr></table>
+</main></body></html>
