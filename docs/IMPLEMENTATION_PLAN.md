@@ -17,12 +17,12 @@ environment: CPython 3.12, OpenSSL 3.0.13, **no network**, and only `cryptograph
 
 ## 3. Build order (each step finished with tests before the next)
 1. Models, rule catalogue, config, audit log -> 2. SSRF policy, target/scope -> 3. Safe HTTP client -> 4. TLS inspector,
-DNS client, authorization -> 5. HTML model, crawler, module framework -> 6. Detection modules -> 7. Engine,
+DNS client -> 5. HTML model, crawler, module framework -> 6. Detection modules -> 7. Engine,
 normalisation, assessment -> 8. Reports (JSON/HTML/PDF) -> 9. CLI -> 10. End-to-end tests against intentionally
 vulnerable / hardened / SPA fixtures -> 11. Documentation, CI.
 
 ## 4. Risks in the scanner itself
-See THREAT_MODEL.md. The ones that shaped the design: SSRF through redirects and DNS, scanning without permission,
+See THREAT_MODEL.md. The ones that shaped the design: SSRF through redirects and DNS, operator responsibility for permission to scan,
 load on the target, hostile target content reaching the report reader, and secret leakage into reports/logs.
 
 ## 5. Dependencies and continuous integration
@@ -35,8 +35,7 @@ load on the target, hostile target content reaching the report reader, and secre
 
 ## 6. Status
 **Implemented and tested previously** (automated tests, local fixtures only): target validation, scope enforcement, SSRF/rebinding
-protection, redirect boundaries, rate/concurrency/budget/size/time limits, cancellation, audit log, authorization
-(DNS TXT, HTTP file, lab attestation), TLS certificate/protocol/cipher checks, HSTS, HTTP->HTTPS redirect, security
+protection, redirect boundaries, rate/concurrency/budget/size/time limits, cancellation, audit log, TLS certificate/protocol/cipher checks, HSTS, HTTP->HTTPS redirect, security
 headers, cookies, CORS, SPF/DMARC/DKIM/DNSSEC-presence/CAA, exposure probes with soft-404 control, directory listing,
 source maps, embedded secrets, library versions, SRI, mixed content, cleartext forms, DOM-sink heuristics, dedup,
 assessment, JSON/HTML/PDF reports, CLI, plugin registration.
