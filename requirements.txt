@@ -8,4 +8,4 @@ Jinja2==3.1.6
 MarkupSafe==3.0.4
 pillow==13.0.0
 pycparser==3.11
-reportlab==5.0.1
+reportlab==5.1.0

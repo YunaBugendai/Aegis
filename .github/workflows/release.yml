@@ -6,7 +6,7 @@ on:
       version:
         description: "Project version without the leading v"
         required: true
-        default: "0.1.0"
+        default: "0.2.0"
         type: string
   push:
     tags:
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -78,32 +78,35 @@ jobs:
           BUNDLE="dist/aegis-$VERSION-windows"
           mkdir -p "$BUNDLE/wheels"
           cp dist/aegis_scanner-*.whl "$BUNDLE/wheels/"
-          cp packaging/windows/install.bat "$BUNDLE/"
+          cp packaging/windows/install.bat packaging/windows/install.ps1 "$BUNDLE/"
           printf '%s\\n' "$VERSION" > "$BUNDLE/VERSION.txt"
           cat > "$BUNDLE/README.txt" <<'EOF'
           Aegis - Windows offline installer
 
           Requirements:
           - Windows 10/11
-          - Python 3.11 or Python 3.12 installed with the Python Launcher (py)
+          - Windows 10/11 x64
+          - 64-bit Python 3.11, 3.12, 3.13 or 3.14
 
-          Installation:
+          Installation or update:
           1. Extract this ZIP to a normal folder.
-          2. Double-click install.bat.
+          2. Double-click install.bat and choose Install / Update.
           3. Open a NEW Command Prompt and run: aegis --help
 
-          The installer uses only the wheels bundled in this folder. It does not
-          download Python packages or contact an external package server.
+          The wizard creates and manages Aegis's private .venv and installs only
+          the wheels bundled in this folder. It does not require admin rights or
+          download Python packages. Run the same wizard again for later releases.
+          It replaces only Aegis's .venv; reports and other files are preserved.
 
           Example:
             aegis scan https://your-own-site.example
 
           Only scan websites you own or have explicit permission to assess.
           EOF
-          for target in "311 cp311" "312 cp312"; do
+          for target in "3.11 cp311" "3.12 cp312" "3.13 cp313" "3.14 cp314"; do
             set -- $target
             python -m pip download --only-binary=:all: --platform win_amd64 \
-              --python-version "$1" --implementation cp --abi "$2" \
+              --python-version "$1" --implementation cp --abi "$2" --abi abi3 --abi none \
               --dest "$BUNDLE/wheels" -r requirements.txt
           done
           python - <<'PY'

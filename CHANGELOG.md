@@ -1,5 +1,13 @@
 # Aegis release notes
 
+## v0.2.0 — Python 3.14 and Windows installer
+
+- Support CPython 3.11–3.14 and update ReportLab to 5.1.0.
+- Add a Windows setup/update wizard that manages Aegis in a private `.venv` and installs from bundled wheels offline.
+- Preserve reports and other user data when replacing the managed virtual environment; restore the previous environment if an update fails.
+- Add Windows installer smoke tests across Python 3.11–3.14.
+
+
 ## Unreleased
 
 - Add SARIF 2.1.0 output for CI and security-dashboard ingestion.
