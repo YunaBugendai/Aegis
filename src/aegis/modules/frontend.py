@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import base64
 import re
+
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from ..advisories import advisories_for, eol_for, libs_from_banner, libs_from_url
@@ -161,7 +163,7 @@ class FrontendModule(DetectionModule):
     def _secrets(self, ctx: ScanContext, html: list[Page], js: list[Page]) -> None:
         for page in [*html, *js]:
             for hit in find_secrets(page.text):
-                kw: dict = {}
+                kw: dict[str, Any] = {}
                 if hit.is_private_key:
                     kw = {"finding_type": FindingType.CONFIRMED, "verification": Verification.CONFIRMED,
                           "confidence": Confidence.HIGH}
