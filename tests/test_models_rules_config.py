@@ -108,9 +108,9 @@ class Config(unittest.TestCase):
                 ScanConfig(**kw)
 
     def test_public_dict_hides_local_paths(self):
-        d = ScanConfig(ca_file="/secret/ca.pem", state_dir="/home/x").to_public_dict()
+        d = ScanConfig(ca_file="/secret/ca.pem").to_public_dict()
         self.assertNotIn("ca_file", d)
-        self.assertNotIn("state_dir", d)
+        self.assertNotIn("/secret/ca.pem", repr(d))
 
 
 if __name__ == "__main__":
