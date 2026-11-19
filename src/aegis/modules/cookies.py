@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+
+from typing import Any
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -87,7 +89,7 @@ class CookieModule(DetectionModule):
         https = url.startswith("https://")
         session = is_session_like(c.name)
         a = c.attrs
-        kw = dict(component=c.name, scope=origin)
+        kw: dict[str, Any] = dict(component=c.name, scope=origin)
         evidence = [ev("Set-Cookie", c.describe()), ev("Seen at", url),
                     ev("Session-like name (heuristic)", "yes" if session else "no")]
 
