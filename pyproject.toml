@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,9 +10,9 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Proprietary" }
 dependencies = [
-  "cryptography>=42",
-  "Jinja2>=3.1",
-  "reportlab>=4.0",
+  "cryptography==50.0.2",
+  "Jinja2==3.1.6",
+  "reportlab==5.0.1",
 ]
 
 [project.scripts]
