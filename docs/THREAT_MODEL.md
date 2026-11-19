@@ -12,11 +12,11 @@
 | 8 | **Secret leakage** | Secrets/cookie values/DB passwords redacted before they enter any finding; short secrets fully masked; code snippets mask literals; credential-like URL parameters scrubbed in findings **and** audit log; discovered credentials are never used; reports are written 0600 | `test_engine_integration.test_secrets_never_leave_the_process`, `SecretScrubbing`, `test_reports_are_owner_only` |
 | 9 | **False positives eroding trust** | Content-signature validation, soft-404 baseline, SPA fixture, heuristics labelled Low confidence / needs manual verification, absence of a header never above Low | `test_modules_*`, `HardenedApp`, `test_spa_catch_all_*` |
 | 10 | **Silent failure / overclaiming** | Failed modules become FAILED checks; inconclusive TLS probes reported as such; skipped/manual checks listed; assessment labelled incomplete; static limitation list in every report | `test_engine_behaviour`, `Assessment` tests |
-| 11 | **Supply chain** | 3 runtime dependencies, exact pins; no network at runtime except to the authorized target and the configured DNS resolver | `requirements.txt` |
+| 11 | **Supply chain** | 3 runtime dependencies, exact pins; no network at runtime except to the specified target and the configured DNS resolver | `requirements.txt` |
 | 12 | **Budget/limit bypass through concurrency** | Budget slot reserved before any await; sibling tasks always joined | `test_request_budget_holds_under_a_concurrent_burst`, `test_no_request_is_still_in_flight_*` |
 
 ## Residual risks (not fully mitigated)
-- **Lab attestation is self-asserted** by the operator (by design, for private test environments only).
+- **Private-range access is opt-in** through `--lab-mode`; link-local, cloud-metadata and reserved ranges remain blocked.
 - **HTTP-file verification** relies on the target's own TLS/HTTP; an on-path attacker could forge it. Prefer DNS TXT.
 - **Unverifiable certificates**: the scan continues over an unauthenticated connection and says so in the report.
 - **Reports are not signed**; protect them like any vulnerability report.
