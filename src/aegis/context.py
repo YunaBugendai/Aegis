@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from .audit import AuditLog
-from .auth import AuthorizationRecord
 from .cancel import CancelToken
 from .config import ScanConfig
 from .dnswire import DnsResolver
@@ -23,7 +22,6 @@ class ScanContext:
     client: SafeHttpClient
     audit: AuditLog
     cancel: CancelToken
-    auth: AuthorizationRecord
     dns: DnsResolver | None = None
     dns_domain: str | None = None
     tls: TlsObservation | None = None
