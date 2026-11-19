@@ -1,4 +1,4 @@
-# Aegis - authorization-gated web security assessment
+# Aegis - non-destructive web security assessment
 
 Aegis assesses a website **you are authorized to test** using passive inspection and a small number of controlled,
 non-destructive requests (GET/HEAD/OPTIONS only). It produces evidence-based findings and honest reports (HTML, JSON,
@@ -9,9 +9,7 @@ never uses a credential it discovers.
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
 
-aegis auth-token example.com          # 1. get a challenge: DNS TXT record or a /.well-known/ file
-# ... publish it ...
-aegis scan https://example.com        # 2. scan (refuses to run until ownership is verified)
+aegis scan https://example.com       # scan a site you own or have explicit permission to assess
 ```
 Outputs go to `./aegis-reports/`: `aegis-<id>.html|json|pdf` and a JSON-lines audit log of every network action.
 That directory is intentionally excluded from version control because reports and logs can contain target metadata.
@@ -20,7 +18,7 @@ That directory is intentionally excluded from version control because reports an
 |---|---|
 | 0 | scan finished, nothing at/above `--fail-on` (default `high`) |
 | 1 | at least one finding at/above `--fail-on` (CI gate) |
-| 2 | usage, configuration, target or **authorization** error (nothing was scanned) |
+| 2 | usage, configuration or target error (nothing was scanned) |
 | 3 | the target could not be assessed |
 | 130 | cancelled / timed out (partial report is still written) |
 
@@ -29,19 +27,19 @@ Useful options: `--max-urls --max-depth --rps --max-requests --concurrency --tim
 
 ### Testing your own lab / private environment
 Loopback and private addresses are refused by default (SSRF protection). For your own test environments:
-`aegis scan --lab-mode --confirm-authorized http://127.0.0.1:8080/` - an explicit attestation that is recorded in the
+`aegis scan --lab-mode http://127.0.0.1:8080/` - an explicit attestation that is recorded in the
 report. Link-local/cloud-metadata/reserved ranges are never allowed, and lab attestation can never authorize a publicly
 routable address.
 
 ## Safety model (enforced in code, covered by tests)
-- **Authorization first**: DNS TXT (host or parent domain), HTTP file, or lab attestation; tokens are HMACs bound to the domain.
+- **Operator responsibility**: Aegis does not verify site ownership or permission. Only scan sites you own or have explicit permission to assess.
 - **Scope**: single host; redirects are validated per hop and never followed out of scope or from https to http.
 - **SSRF / DNS rebinding**: one resolution per request, every answer validated, socket pinned to the validated IP.
 - **Load limits** (with hard ceilings that **reject** rather than clamp): rate, concurrency, request budget, crawl depth, URL
   count, response size (incl. decompression bombs), per-request and total time; cooperative cancellation (Ctrl-C).
 - **No** cookies, credentials, payloads, brute force, uploads, state-changing links, or third-party hosts.
 - **Secrets are redacted** before reaching findings, logs or reports; reports are written owner-only.
-- **Audit log**: one JSON event per request, redirect block, SSRF block, authorization decision and module run.
+- **Audit log**: one JSON event per request, redirect block, SSRF block, ownership-verification status and module run.
 
 ## What it checks
 Transport (TLS validity/expiry/hostname/protocols/cipher, HTTP->HTTPS, HSTS) - HTTP security headers - cookies - CORS
