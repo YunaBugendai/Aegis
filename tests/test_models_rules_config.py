@@ -84,7 +84,7 @@ class SecretScrubbing(unittest.TestCase):
         f = make_finding("AEG-HDR-001", module="m", url=url, component=url, scope=url, evidence=[Evidence.of("URL", url)])
         self.assertNotIn("TOPSECRETTOKEN", str(f.to_dict()))
         a = AuditLog()
-        a.record("request", url=url, location=f"/next?sessionid=SESSIONVALUE")
+        a.record("request", url=url, location="/next?sessionid=SESSIONVALUE")
         self.assertNotIn("TOPSECRETTOKEN", str(a.entries))
         self.assertNotIn("SESSIONVALUE", str(a.entries))
 
