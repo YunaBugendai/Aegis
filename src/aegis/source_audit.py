@@ -38,13 +38,13 @@ _DESERIALIZE_CALLS = {
 }
 _SHELL_CALLS = {"os.system", "os.popen", "commands.getoutput"}
 _PERSISTENCE_MARKER = re.compile(
-    r"(?i)(CurrentVersion\\\\Run(?:Once)?|Start Menu\\\\Programs\\\\Startup|"
-    r"/Library/LaunchAgents|/Library/LaunchDaemons|/etc/cron\\.d|crontab)"
+    r"(?i)(CurrentVersion\\Run(?:Once)?|Start Menu\\Programs\\Startup|"
+    r"/Library/LaunchAgents|/Library/LaunchDaemons|/etc/cron\.d|crontab)"
 )
-_JS_DYNAMIC = re.compile(r"\\b(?:eval\\s*\\(|new\\s+Function\\s*\\(|Function\\s*\\()")
-_JS_REMOTE = re.compile(r"\\b(?:fetch\\s*\\(|XMLHttpRequest\\b|axios\\.(?:get|post)\\s*\\(|"
-                        r"\\$\\.(?:get|post)\\s*\\(|WebSocket\\s*\\()")
-_JS_COMMENTS = re.compile(r"/\\*.*?\\*/|(?m)^\\s*//.*$", re.DOTALL)
+_JS_DYNAMIC = re.compile(r"\b(?:eval\s*\(|new\s+Function\s*\(|Function\s*\()")
+_JS_REMOTE = re.compile(r"\b(?:fetch\s*\(|XMLHttpRequest\b|axios\.(?:get|post)\s*\(|"
+                        r"\$\.(?:get|post)\s*\(|WebSocket\s*\()")
+_JS_COMMENTS = re.compile(r"/\*.*?\*/|(?m)^\s*//.*$", re.DOTALL)
 
 
 def _call_name(node: ast.AST) -> str:
