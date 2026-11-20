@@ -119,7 +119,7 @@ jobs:
                       archive.write(item, Path(root.name) / item.relative_to(root))
           print(f"Created {output} ({output.stat().st_size} bytes)")
           PY
-      - name: Publish preview release and attach distributions
+      - name: Publish release and attach distributions
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION_INPUT: ${{ inputs.version }}
@@ -140,10 +140,18 @@ jobs:
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.whl dist/*.tar.gz dist/*.zip --clobber
-          else
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            # Manual dispatches are preview builds and are excluded by the stable updater.
             gh release create "$TAG" dist/* \
               --title "Aegis $TAG" \
               --notes-file CHANGELOG.md \
               --prerelease \
+              --target "$GITHUB_SHA"
+          else
+            # Pushing a version tag publishes a stable release for install-latest.
+            gh release create "$TAG" dist/* \
+              --title "Aegis $TAG" \
+              --notes-file CHANGELOG.md \
+              --latest \
               --target "$GITHUB_SHA"
           fi
