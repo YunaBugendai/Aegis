@@ -48,9 +48,9 @@ That directory is intentionally excluded from version control because reports an
 
 Inspect a local project without running it:
 
-\`\`\`powershell
+```powershell
 aegis audit . --format html,json,pdf,sarif
-\`\`\`
+```
 
 This separate audit reads Python and JavaScript/TypeScript source files and writes the same report formats.
 It looks for remote-response-to-dynamic-execution paths, encoded code combined with execution, unsafe
