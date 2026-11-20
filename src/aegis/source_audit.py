@@ -100,7 +100,8 @@ def _line_evidence(relative: str, lines: Iterable[int]) -> list[Evidence]:
 
 
 def _make_finding(rule_id: str, root: Path, file_path: Path, relative: str,
-                  lines: Iterable[int], note: str, confidence: Confidence | None = None) -> object:
+                  lines: Iterable[int], note: str, confidence: Confidence | None = None,
+                  extra_evidence: list[Evidence] | None = None) -> object:
     uri = file_path.resolve().as_uri()
     return make_finding(
         rule_id,
@@ -109,7 +110,7 @@ def _make_finding(rule_id: str, root: Path, file_path: Path, relative: str,
         component=relative,
         scope=f"{rule_id}:{relative}",
         detail=note,
-        evidence=_line_evidence(relative, lines),
+        evidence=[*_line_evidence(relative, lines), *(extra_evidence or [])],
         confidence=confidence,
     )
 
@@ -286,6 +287,10 @@ def audit_source_tree(root: Path, *, max_files: int = 5000,
             findings.append(_make_finding(
                 "AEG-SRC-006", root, path, relative, [hit.line],
                 f"Detected {hit.kind}; detected value is redacted. Verify its validity without exposing it in logs.",
+                extra_evidence=[
+                    Evidence.of("Secret type", hit.kind),
+                    Evidence.of("Value (redacted)", hit.redacted),
+                ],
             ))
 
         if path.suffix.lower() == ".py":
