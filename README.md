@@ -20,7 +20,7 @@ For a version-independent installer, download
 [`packaging/windows/install-latest.bat`](https://raw.githubusercontent.com/YunaBugendai/Aegis/main/packaging/windows/install-latest.bat)
 and run it. Because the repository is private, the computer must have GitHub CLI installed and authenticated
 (`gh auth login`). The bootstrap reuses that login, checks GitHub for the latest stable release, downloads
-its Windows bundle, verifies the published SHA-256 digest and launches the bundled setup wizard. Internet access is required. The wizard manages only Aegis-owned
+its Windows bundle, verifies the published SHA-256 digest and launches the bundled setup wizard. Internet access is required.\nThe updater intentionally selects stable releases: pushing a version tag (for example, `v0.2.0`) publishes a stable release; manual workflow dispatch creates a preview. The wizard manages only Aegis-owned
 installation files and preserves reports and audit logs. It keeps a rollback copy of the previous virtual
 environment until the new installation passes its checks.
 
