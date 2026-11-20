@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Iterable
 
 from .models import (
-    CheckRecord, CheckStatus, Evidence, ScanResult, ScanStatus,
+    CheckRecord, CheckStatus, Confidence, Evidence, ScanResult, ScanStatus,
 )
 from .rules import make_finding
 from .secrets_scan import find_secrets
@@ -100,7 +100,7 @@ def _line_evidence(relative: str, lines: Iterable[int]) -> list[Evidence]:
 
 
 def _make_finding(rule_id: str, root: Path, file_path: Path, relative: str,
-                  lines: Iterable[int], note: str) -> object:
+                  lines: Iterable[int], note: str, confidence: Confidence | None = None) -> object:
     uri = file_path.resolve().as_uri()
     return make_finding(
         rule_id,
@@ -345,7 +345,7 @@ def audit_source_tree(root: Path, *, max_files: int = 5000,
         stats={
             "requests_sent": 0, "pages_fetched": 0, "html_pages": 0, "scripts_fetched": 0,
             "fetch_errors": read_errors, "budget_exhausted": truncated,
-            "audit_events": 0, "source_files_examined": examined,
+            "audit_events": 0, "source_files_examined": examined, "source_files_seen": visited - int(truncated),
             "source_files_skipped_large": skipped_large,
         },
         audit=[],
