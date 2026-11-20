@@ -97,6 +97,25 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt
 
+      - name: Validate installer PowerShell syntax
+        shell: pwsh
+        run: |
+          $scripts = @(
+            "packaging/windows/install.ps1",
+            "packaging/windows/install-latest.ps1"
+          )
+          foreach ($scriptPath in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Resolve-Path $scriptPath), [ref]$tokens, [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | Format-List | Out-String | Write-Error
+              throw "PowerShell syntax validation failed: $scriptPath"
+            }
+          }
+
       - name: Build app wheel and download runtime wheels
         shell: pwsh
         run: |
