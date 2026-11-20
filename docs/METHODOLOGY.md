@@ -49,3 +49,21 @@ in each report; categories that cannot be assessed without intrusive testing app
 ## Check inventory (rule IDs)
 `aegis rules` prints the full catalogue (75 rules): TLS (001-014), headers (HDR-001-012), cookies (CKE-001-007),
 CORS (COR-001-009), DNS (DNS-001-014), exposure (EXP-001-012), frontend (FE-001-008).
+
+## Local source-code audit
+
+The separate \`aegis audit PATH\` command performs a bounded, non-executing review of Python and
+JavaScript/TypeScript source files. It does not import the inspected project, execute its code, install
+its dependencies or make network requests. Common dependency, version-control and generated-output
+directories are excluded by default.
+
+The local rules identify potentially risky dynamic execution, remote-response data reaching an execution
+sink, encoded data combined with execution, unsafe deserialization APIs, shell invocation, startup/autorun
+registration and credential-like strings. Credential values are redacted before report generation.
+
+These are review indicators, not malware verdicts. In particular, \`eval\`, \`exec\`, process creation,
+serialization and startup registration may be legitimate. The remote-loader heuristic uses a limited
+intra-file data-flow model; JavaScript uses a lower-confidence co-occurrence heuristic. Findings require
+manual review of the complete program and deployment context. Other languages, runtime-generated code,
+complex aliases and cross-file flows may be missed. A clean source audit is not proof that a repository
+contains no backdoor.
