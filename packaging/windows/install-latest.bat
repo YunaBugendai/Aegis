@@ -20,7 +20,7 @@ if not defined AEGIS_GH_TOKEN (
 )
 
 set "BOOTSTRAP=%TEMP%\aegis-install-latest.ps1"
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$h = @{ Authorization = 'Bearer ' + $env:AEGIS_GH_TOKEN; Accept = 'application/vnd.github.raw'; 'X-GitHub-Api-Version' = '2022-11-28' }; Invoke-WebRequest -UseBasicParsing -Uri 'https://api.github.com/repos/YunaBugendai/Aegis/contents/packaging/windows/install-latest.ps1?ref=main' -Headers $h -OutFile $env:TEMP'\aegis-install-latest.ps1'"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$h = @{ Authorization = 'Bearer ' + $env:AEGIS_GH_TOKEN; Accept = 'application/vnd.github.raw'; 'X-GitHub-Api-Version' = '2022-11-28' }; Invoke-WebRequest -UseBasicParsing -Uri 'https://api.github.com/repos/YunaBugendai/Aegis/contents/packaging/windows/install-latest.ps1?ref=main' -Headers $h -OutFile ($env:TEMP + '\aegis-install-latest.ps1')"
 if errorlevel 1 (
   set "AEGIS_GH_TOKEN="
   echo ERROR: Could not download the latest installer script from GitHub.
