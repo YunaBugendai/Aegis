@@ -9,12 +9,30 @@ $zipPath = Join-Path $tempRoot "aegis-latest-windows.zip"
 try {
     New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
     Write-Host "Aegis Latest Setup" -ForegroundColor Cyan
-    Write-Host "Checking the latest stable GitHub release..."
 
-    $release = Invoke-RestMethod -Uri $api -Headers @{
+    # This repository is private. Reuse the user's GitHub CLI login instead of
+    # embedding a credential in the installer or asking for a token in plaintext.
+    $token = $env:AEGIS_GH_TOKEN
+    if ([string]::IsNullOrWhiteSpace($token)) { $token = $env:GH_TOKEN }
+    if ([string]::IsNullOrWhiteSpace($token)) {
+        $gh = Get-Command "gh.exe" -ErrorAction SilentlyContinue
+        if ($gh) {
+            $token = & $gh.Source auth token 2>$null
+            if ($LASTEXITCODE -ne 0) { $token = $null }
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($token)) {
+        throw "This repository is private. Install GitHub CLI and run 'gh auth login', then start the installer again."
+    }
+
+    $headers = @{
         "Accept" = "application/vnd.github+json"
         "User-Agent" = "Aegis-Installer"
+        "Authorization" = "Bearer $token"
+        "X-GitHub-Api-Version" = "2022-11-28"
     }
+    Write-Host "Checking the latest stable GitHub release..."
+    $release = Invoke-RestMethod -Uri $api -Headers $headers
     if (-not $release -or $release.draft -or $release.prerelease) {
         throw "GitHub did not return a stable published release."
     }
@@ -60,9 +78,14 @@ finally {
 
     Write-Host ("Latest version: " + $release.tag_name)
     Write-Host ("Downloading: " + $asset[0].name)
-    Invoke-WebRequest -UseBasicParsing -Uri $asset[0].browser_download_url -OutFile $zipPath -Headers @{
+    $downloadHeaders = @{
+        "Accept" = "application/octet-stream"
         "User-Agent" = "Aegis-Installer"
+        "Authorization" = "Bearer $token"
+        "X-GitHub-Api-Version" = "2022-11-28"
     }
+    $assetApi = "https://api.github.com/repos/$repo/releases/assets/$($asset[0].id)"
+    Invoke-WebRequest -UseBasicParsing -Uri $assetApi -OutFile $zipPath -Headers $downloadHeaders
 
     $download = Get-Item -LiteralPath $zipPath
     if ($download.Length -ne [long]$asset[0].size -or $download.Length -lt 1024) {
