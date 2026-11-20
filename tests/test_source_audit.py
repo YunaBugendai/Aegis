@@ -130,7 +130,7 @@ class LocalSourceAudit(unittest.TestCase):
         self.assertEqual(result.status.value, "completed_with_gaps")
         self.assertEqual(result.stats["source_files_examined"], 1)
         self.assertEqual(result.stats["source_files_seen"], 1)
-        self.assertTrue(result.stats["budget_exhausted"])
+        self.assertTrue(result.stats["source_file_limit_reached"])
 
     def test_parse_errors_and_oversized_files_mark_assessment_incomplete(self):
         with tempfile.TemporaryDirectory() as directory:
