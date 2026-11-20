@@ -263,10 +263,11 @@ def audit_source_tree(root: Path, *, max_files: int = 5000,
 
     findings: list[object] = []
     checks: list[CheckRecord] = []
-    examined = skipped_large = parse_errors = read_errors = 0
+    examined = skipped_large = parse_errors = read_errors = visited = 0
     truncated = False
     for path in _source_files(root):
-        if examined >= max_files:
+        visited += 1
+        if visited > max_files:
             truncated = True
             break
         try:
@@ -347,7 +348,7 @@ def audit_source_tree(root: Path, *, max_files: int = 5000,
         stats={
             "requests_sent": 0, "pages_fetched": 0, "html_pages": 0, "scripts_fetched": 0,
             "fetch_errors": read_errors, "budget_exhausted": truncated,
-            "audit_events": 0, "source_files_examined": examined, "source_files_seen": visited - int(truncated),
+            "audit_events": 0, "source_files_examined": examined, "source_files_seen": visited - int(truncated), "source_files_seen": visited - int(truncated),
             "source_files_skipped_large": skipped_large,
         },
         audit=[],
