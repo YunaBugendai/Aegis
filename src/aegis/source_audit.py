@@ -11,7 +11,7 @@ import re
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterable
+from collections.abc import Iterable
 
 from .models import (
     CheckRecord, CheckStatus, Confidence, Evidence, ScanResult, ScanStatus,
@@ -125,7 +125,7 @@ def _python_findings(root: Path, path: Path, relative: str, text: str) -> tuple[
     calls = _calls(tree)
     call_names = [_call_name(c.func) for c in calls]
 
-    dynamic_calls = [c for c, name in zip(calls, call_names) if name in _DYNAMIC_CALLS]
+    dynamic_calls = [c for c, name in zip(calls, call_names, strict=True) if name in _DYNAMIC_CALLS]
     if dynamic_calls:
         findings.append(_make_finding(
             "AEG-SRC-001", root, path, relative,
@@ -154,7 +154,7 @@ def _python_findings(root: Path, path: Path, relative: str, text: str) -> tuple[
             break
 
     remote_exec_lines: list[int] = []
-    for call, name in zip(calls, call_names):
+    for call, name in zip(calls, call_names, strict=True):
         if name not in _DYNAMIC_CALLS or not call.args:
             continue
         arg = call.args[0]
@@ -167,7 +167,7 @@ def _python_findings(root: Path, path: Path, relative: str, text: str) -> tuple[
         ))
 
     encoded_calls = [
-        c for c, name in zip(calls, call_names)
+        c for c, name in zip(calls, call_names, strict=True)
         if name in {"base64.b64decode", "binascii.a2b_base64", "base64.urlsafe_b64decode"}
     ]
     if encoded_calls and dynamic_calls:
@@ -178,7 +178,7 @@ def _python_findings(root: Path, path: Path, relative: str, text: str) -> tuple[
         ))
 
     deserialize_calls = [
-        c for c, name in zip(calls, call_names)
+        c for c, name in zip(calls, call_names, strict=True)
         if name in _DESERIALIZE_CALLS or _is_unsafe_yaml(c)
     ]
     if deserialize_calls:
@@ -189,7 +189,7 @@ def _python_findings(root: Path, path: Path, relative: str, text: str) -> tuple[
         ))
 
     shell_calls = [
-        c for c, name in zip(calls, call_names)
+        c for c, name in zip(calls, call_names, strict=True)
         if name in _SHELL_CALLS or (name.startswith("subprocess.") and _has_keyword_true(c, "shell"))
     ]
     if shell_calls:
@@ -209,7 +209,7 @@ def _python_findings(root: Path, path: Path, relative: str, text: str) -> tuple[
     has_file_write_api = any(name in {"shutil.copy", "shutil.copy2", "Path.write_text", "Path.write_bytes"}
                              for name in call_names)
     if has_persistence_marker and (any(name in persistence_apis for name in call_names) or has_file_write_api):
-        lines = [c.lineno for c, name in zip(calls, call_names)
+        lines = [c.lineno for c, name in zip(calls, call_names, strict=True)
                  if name in persistence_apis or name in {"shutil.copy", "shutil.copy2",
                                                          "Path.write_text", "Path.write_bytes"}]
         findings.append(_make_finding(
