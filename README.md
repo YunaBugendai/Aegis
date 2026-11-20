@@ -18,8 +18,9 @@ The separate `-source.zip` is the source-code archive; it is not the offline ins
 
 For a version-independent installer, download
 [`packaging/windows/install-latest.bat`](https://raw.githubusercontent.com/YunaBugendai/Aegis/main/packaging/windows/install-latest.bat)
-and run it. The bootstrap checks GitHub for the latest stable release, downloads its Windows bundle,
-and launches the bundled setup wizard. Internet access is required. The wizard manages only Aegis-owned
+and run it. Because the repository is private, the computer must have GitHub CLI installed and authenticated
+(`gh auth login`). The bootstrap reuses that login, checks GitHub for the latest stable release, downloads
+its Windows bundle, verifies the published SHA-256 digest and launches the bundled setup wizard. Internet access is required. The wizard manages only Aegis-owned
 installation files and preserves reports and audit logs. It keeps a rollback copy of the previous virtual
 environment until the new installation passes its checks.
 
