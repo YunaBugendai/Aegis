@@ -109,8 +109,10 @@ function Remove-LegacyUserInstall {
 function Invoke-Install {
     $python = $script:SelectedPython
     $wheelDirectory = Join-Path $script:BundleRoot "wheels"
-    $packageWheel = Get-ChildItem -LiteralPath $wheelDirectory -Filter "aegis_scanner-$($script:Version)-*.whl" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    # Accept the package wheel either in the bundle root or in its wheels subfolder.
+    $packageWheel = Get-ChildItem -LiteralPath $script:BundleRoot -Filter "aegis_scanner-$($script:Version)-*.whl" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $packageWheel) { throw "The Aegis $($script:Version) wheel is missing from the bundle." }
+    $packageWheelDirectory = $packageWheel.DirectoryName
     if (-not (Test-Path -LiteralPath $InstallRoot)) { New-Item -ItemType Directory -Path $InstallRoot -Force | Out-Null }
 
     $venvPath = Join-Path $InstallRoot ".venv"
@@ -131,7 +133,7 @@ function Invoke-Install {
         $venvPython = Join-Path $venvPath "Scripts\python.exe"
         if (-not (Test-Path -LiteralPath $venvPython)) { throw "Python did not create the expected virtual environment." }
 
-        $installArgs = @("-m", "pip", "install", "--no-index", "--find-links", $wheelDirectory, "aegis-scanner==$($script:Version)")
+        $installArgs = @("-m", "pip", "install", "--no-index", "--find-links", $wheelDirectory, "--find-links", $script:BundleRoot, "--find-links", $packageWheelDirectory, "aegis-scanner==$($script:Version)")
         Invoke-CheckedProcess -Executable $venvPython -Arguments $installArgs -Description "Installing Aegis $($script:Version) and its bundled dependencies"
         $verifyCode = "import aegis, cryptography, jinja2, reportlab; from aegis.reporting import render_sarif; print('Aegis runtime and report modules loaded')"
         Invoke-CheckedProcess -Executable $venvPython -Arguments @("-c", $verifyCode) -Description "Verifying the installation"
