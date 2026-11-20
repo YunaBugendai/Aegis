@@ -121,6 +121,17 @@ class LocalSourceAudit(unittest.TestCase):
             self.assertEqual(result.stats["source_files_examined"], 1)
             self.assertEqual(result.findings, [])
 
+    def test_file_limit_is_enforced_and_reported_as_incomplete(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "a.py").write_text("VALUE = 1\\n", encoding="utf-8")
+            (root / "b.py").write_text("VALUE = 2\\n", encoding="utf-8")
+            result = audit_source_tree(root, max_files=1)
+        self.assertEqual(result.status.value, "completed_with_gaps")
+        self.assertEqual(result.stats["source_files_examined"], 1)
+        self.assertEqual(result.stats["source_files_seen"], 1)
+        self.assertTrue(result.stats["budget_exhausted"])
+
     def test_parse_errors_and_oversized_files_mark_assessment_incomplete(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
