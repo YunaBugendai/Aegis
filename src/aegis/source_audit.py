@@ -44,7 +44,7 @@ _PERSISTENCE_MARKER = re.compile(
 _JS_DYNAMIC = re.compile(r"\b(?:eval\s*\(|new\s+Function\s*\(|Function\s*\()")
 _JS_REMOTE = re.compile(r"\b(?:fetch\s*\(|XMLHttpRequest\b|axios\.(?:get|post)\s*\(|"
                         r"\$\.(?:get|post)\s*\(|WebSocket\s*\()")
-_JS_COMMENTS = re.compile(r"/\*.*?\*/|^[ \t]*//.*$", re.DOTALL | re.MULTILINE)
+_JS_COMMENTS = re.compile(r"/\*.*?\*/|^[ \t]*//[^\r\n]*$", re.DOTALL | re.MULTILINE)
 
 
 def _call_name(node: ast.AST) -> str:
