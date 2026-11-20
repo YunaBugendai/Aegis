@@ -347,7 +347,7 @@ def audit_source_tree(root: Path, *, max_files: int = 5000,
         ],
         stats={
             "requests_sent": 0, "pages_fetched": 0, "html_pages": 0, "scripts_fetched": 0,
-            "fetch_errors": read_errors, "budget_exhausted": truncated,
+            "fetch_errors": read_errors, "budget_exhausted": False, "source_file_limit_reached": truncated,
             "audit_events": 0, "source_files_examined": examined, "source_files_seen": visited - int(truncated),
             "source_files_skipped_large": skipped_large,
         },
