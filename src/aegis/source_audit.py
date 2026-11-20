@@ -44,7 +44,7 @@ _PERSISTENCE_MARKER = re.compile(
 _JS_DYNAMIC = re.compile(r"\b(?:eval\s*\(|new\s+Function\s*\(|Function\s*\()")
 _JS_REMOTE = re.compile(r"\b(?:fetch\s*\(|XMLHttpRequest\b|axios\.(?:get|post)\s*\(|"
                         r"\$\.(?:get|post)\s*\(|WebSocket\s*\()")
-_JS_COMMENTS = re.compile(r"/\*.*?\*/|(?m)^\s*//.*$", re.DOTALL)
+_JS_COMMENTS = re.compile(r"/\*.*?\*/|^[ \t]*//.*$", re.DOTALL | re.MULTILINE)
 
 
 def _call_name(node: ast.AST) -> str:
@@ -110,6 +110,7 @@ def _make_finding(rule_id: str, root: Path, file_path: Path, relative: str,
         scope=f"{rule_id}:{relative}",
         detail=note,
         evidence=_line_evidence(relative, lines),
+        confidence=confidence,
     )
 
 
@@ -234,6 +235,7 @@ def _javascript_findings(root: Path, path: Path, relative: str, text: str) -> li
             findings.append(_make_finding(
                 "AEG-SRC-002", root, path, relative, lines,
                 "The same file contains a network-fetch API and dynamic code execution. Confirm whether fetched data can reach the execution sink.",
+                confidence=Confidence.LOW,
             ))
     return findings
 
