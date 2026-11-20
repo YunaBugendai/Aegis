@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .models import Confidence, Evidence, Finding, FindingType, Severity, Verification, clean_text
-from .owasp import A01, A02, A03, A04, A05, A07, A08
+from .owasp import A01, A02, A03, A04, A05, A07, A08, A09
 
 S, C, F = Severity, Confidence, FindingType
 V = Verification
