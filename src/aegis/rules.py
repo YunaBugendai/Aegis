@@ -463,6 +463,45 @@ _r("AEG-FE-008", "Potential DOM-based injection pattern", FE_CAT, S.LOW, F.POTEN
    [cwe(79), OWASP_CHEATS + "DOM_based_XSS_Prevention_Cheat_Sheet.html"], [A05])
 
 
+
+# ----------------------------------------------------------------------------- local source audit
+SRC_CAT = "Source Code Security"
+_r("AEG-SRC-001", "Dynamic code execution in source", SRC_CAT, S.MEDIUM, F.POTENTIAL, C.MEDIUM, V.MANUAL,
+   "Source code calls eval, exec, compile, or an equivalent JavaScript dynamic-code constructor. These APIs may be legitimate, but their inputs and call paths need review.",
+   "If untrusted or externally controlled data reaches the execution point, an attacker may execute code with the application's privileges.",
+   "Avoid dynamic execution where possible. Replace it with explicit parsing, fixed dispatch tables or a constrained expression parser. If unavoidable, strictly validate trusted inputs and isolate execution.",
+   [cwe(95), "https://owasp.org/www-community/attacks/Code_Injection"], [A05, A08])
+_r("AEG-SRC-002", "Remote content may reach dynamic code execution", SRC_CAT, S.HIGH, F.POTENTIAL, C.HIGH, V.MANUAL,
+   "A static data-flow heuristic found remote-response content flowing into eval/exec or an equivalent dynamic-code execution sink. This is a strong remote-loader/backdoor indicator, not proof of malicious intent.",
+   "A remote party who controls the fetched content may be able to make the application execute code with its own privileges.",
+   "Remove remote code evaluation. Treat network responses strictly as data, verify signed update artifacts, pin trusted origins and review the complete data flow.",
+   [cwe(829), cwe(94)], [A08, A05])
+_r("AEG-SRC-003", "Potentially unsafe deserialization", SRC_CAT, S.HIGH, F.POTENTIAL, C.MEDIUM, V.MANUAL,
+   "The source uses a general-purpose deserialization primitive such as pickle, dill, marshal or yaml.load without an explicit safe loader. Safety depends on whether the input can be influenced by an untrusted party.",
+   "Deserializing attacker-controlled data can trigger code execution or unexpected object construction.",
+   "Do not deserialize untrusted data with pickle, dill or marshal. Prefer JSON or another data-only format. For YAML, use SafeLoader and validate the resulting schema.",
+   [cwe(502), "https://owasp.org/www-community/vulnerabilities/Deserialization_of_untrusted_data"], [A08])
+_r("AEG-SRC-004", "Shell command execution requires review", SRC_CAT, S.MEDIUM, F.POTENTIAL, C.MEDIUM, V.MANUAL,
+   "The source invokes a shell or launches a process with shell=True. This can be safe for fixed commands, but becomes dangerous when arguments contain user-controlled data.",
+   "Improperly constructed commands can cause command injection or allow unintended processes to run.",
+   "Prefer subprocess.run with an argument list and shell=False. Validate each argument and avoid passing request parameters into operating-system commands.",
+   [cwe(78), "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html"], [A03, A05])
+_r("AEG-SRC-005", "Potential startup or persistence mechanism", SRC_CAT, S.HIGH, F.POTENTIAL, C.MEDIUM, V.MANUAL,
+   "The source references an operating-system autorun location or startup registration API. This may be legitimate software behaviour; verify that it is documented, expected and user-visible.",
+   "An unauthorized autorun entry can keep unwanted code running after restart or user sign-in.",
+   "Remove unexplained autorun registration. Document legitimate startup behaviour, restrict write access and monitor changes to startup locations.",
+   [cwe(912), "https://attack.mitre.org/techniques/T1547/"], [A08, A09])
+_r("AEG-SRC-006", "Credential-like value embedded in source", SRC_CAT, S.HIGH, F.POTENTIAL, C.MEDIUM, V.MANUAL,
+   "A source file contains a string matching a known credential format or a high-entropy secret assignment. Values are redacted and never tested or used.",
+   "A committed secret can be copied from source history and may grant access even after the visible value is removed.",
+   "Revoke and rotate the credential, remove it from current source and history where appropriate, and load secrets from a managed environment or secret store.",
+   [cwe(798), cwe(522)], [A07, A08])
+_r("AEG-SRC-007", "Obfuscated data is combined with dynamic execution", SRC_CAT, S.HIGH, F.POTENTIAL, C.MEDIUM, V.MANUAL,
+   "The same source file combines encoded-data decoding (for example Base64) with dynamic code execution. This pattern can be used by packers and loaders, but also appears in legitimate tooling.",
+   "Obfuscated code is difficult to review and can conceal an unauthorized remote-control or payload-loading path.",
+   "Remove unnecessary obfuscation. Reconstruct and review the decoded content in an isolated analysis environment, verify provenance and require code review for executable artifacts.",
+   [cwe(656), cwe(506)], [A08])
+
 def get_rule(rule_id: str) -> Rule:
     try:
         return RULES[rule_id]
