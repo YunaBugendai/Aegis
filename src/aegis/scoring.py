@@ -64,6 +64,8 @@ def assess(findings: list[Finding], status: ScanStatus, checks: list[CheckRecord
         rationale.append("No findings above informational level were observed by the checks that ran.")
 
     gaps: list[str] = []
+    if status == ScanStatus.INCOMPLETE:
+        gaps.append("One or more source files or checks could not be fully assessed; review the coverage details.")
     if status == ScanStatus.CANCELLED:
         gaps.append("The scan was cancelled or timed out before completion.")
     if status == ScanStatus.FAILED:
