@@ -44,6 +44,24 @@ aegis scan https://example.com       # scan a site you own or have explicit perm
 Outputs go to `./aegis-reports/<host>/<UTC timestamp>/`. Each scan gets its own folder containing `aegis-<id>.html|json|pdf|sarif` (depending on `--format`) and `aegis-audit.jsonl`, a JSON-lines record of every network action. Re-scanning the same host creates a new timestamped folder and does not overwrite earlier results.
 That directory is intentionally excluded from version control because reports and logs can contain target metadata.
 
+### Local source-code audit
+
+Inspect a local project without running it:
+
+\`\`\`powershell
+aegis audit . --format html,json,pdf,sarif
+\`\`\`
+
+This separate audit reads Python and JavaScript/TypeScript source files and writes the same report formats.
+It looks for remote-response-to-dynamic-execution paths, encoded code combined with execution, unsafe
+deserialization, shell invocation, suspicious autorun registration and credential-like values. Secret values
+are redacted. It excludes common generated/dependency folders and has per-file and file-count limits.
+
+The source audit is a static heuristic, not a malware verdict. It does not execute inspected files, install
+dependencies, contact remote systems or verify whether a credential is live. Python is analysed with AST;
+JavaScript/TypeScript uses conservative patterns. Other languages and complex cross-file flows are not covered.
+A suspicious autorun API or dynamic execution call can be legitimate and must be reviewed in context.
+
 | Exit code | Meaning |
 |---|---|
 | 0 | scan finished, nothing at/above `--fail-on` (default `high`) |
@@ -85,7 +103,7 @@ Transport (TLS validity/expiry/hostname/protocols/cipher, HTTP->HTTPS, HSTS) - H
 DKIM common selectors, DNSSEC presence, CAA) - exposure (`.git`, `.env`, backups, debug endpoints, directory listing,
 robots, security.txt; validated by content, soft-404 aware) - frontend (SRI, mixed content, cleartext forms, vulnerable and
 end-of-life libraries, embedded secrets, source maps, DOM source->sink heuristics) - mapped to OWASP Top 10:2025.
-75 rules; `aegis rules` lists them. See `docs/METHODOLOGY.md` for severity/confidence semantics and coverage.
+75 web-assessment rules and 7 local source-audit rules; `aegis rules` lists all 82. See `docs/METHODOLOGY.md` for severity/confidence semantics and coverage.
 
 ## Reports
 Executive summary - overall assessment (a **qualitative category, not a score**) - findings grouped by severity, each
