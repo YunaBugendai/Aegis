@@ -20,6 +20,7 @@ from .modules.base import discover_modules
 from .reporting import FORMATS, write_reports
 from .rules import RULES
 from .scoring import assess
+from .source_audit import audit_source_tree
 from .target import parse_target
 
 EXIT_OK, EXIT_FINDINGS, EXIT_USAGE, EXIT_SCAN_ERROR, EXIT_CANCELLED = 0, 1, 2, 3, 130
@@ -60,6 +61,15 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--fail-on", default="high", choices=[*_FAIL_ON, "never"],
                    help="exit with status 1 when a new finding reaches this severity (default: high)")
     c.add_argument("--output", type=Path, help="write comparison to this file instead of stdout")
+
+    a = sub.add_parser("audit", help="inspect local Python/JavaScript source code without executing it")
+    a.add_argument("path", type=Path, help="local source directory to audit")
+    a.add_argument("--format", default=",".join(FORMATS), help="comma-separated: html,json,pdf,sarif")
+    a.add_argument("--output-dir", type=Path, default=Path("aegis-reports"))
+    a.add_argument("--max-files", type=int, default=5000, help="maximum source files to inspect")
+    a.add_argument("--max-file-bytes", type=int, default=1_000_000, help="skip files larger than this byte limit")
+    a.add_argument("--fail-on", default="high", choices=[*_FAIL_ON, "never"],
+                   help="exit with status 1 if a finding of at least this severity exists")
 
     sub.add_parser("modules", help="list detection modules")
     sub.add_parser("rules", help="list every finding rule")
@@ -150,6 +160,44 @@ def cmd_scan(a: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+
+def cmd_audit(a: argparse.Namespace) -> int:
+    formats = tuple(x.strip().lower() for x in a.format.split(",") if x.strip())
+    bad = [f for f in formats if f not in FORMATS]
+    if bad:
+        print(f"error: unknown format(s): {', '.join(bad)}", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        result = audit_source_tree(a.path, max_files=a.max_files, max_file_bytes=a.max_file_bytes)
+    except (OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+
+    run_folder = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    output_dir = a.output_dir / "source-audit" / run_folder
+    try:
+        paths = write_reports(result, output_dir, formats)
+    except (OSError, ValueError) as exc:
+        print(f"error: cannot write source audit report: {exc}", file=sys.stderr)
+        return EXIT_SCAN_ERROR
+
+    assessment = assess(result.findings, result.status, result.checks,
+                        bool(result.stats.get("budget_exhausted")))
+    print(f"Source:      {a.path.expanduser().resolve()}")
+    print(f"Status:      {result.status.value}")
+    print(f"Assessment:  {assessment.headline}")
+    print(f"Files:       {result.stats['source_files_examined']} examined; "
+          f"{result.stats['source_files_skipped_large']} oversized file(s) skipped")
+    print(f"Findings:    {len(result.findings)}")
+    for fmt, path in paths.items():
+        print(f"Report ({fmt}): {path}")
+    if a.fail_on != "never" and any(
+        f.severity.rank >= _FAIL_ON[a.fail_on].rank for f in result.findings
+    ):
+        return EXIT_FINDINGS
+    return EXIT_OK
+
+
 def cmd_compare(a: argparse.Namespace) -> int:
     try:
         comparison = compare_reports(a.baseline, a.current)
@@ -188,6 +236,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_scan(args)
     if args.command == "compare":
         return cmd_compare(args)
+    if args.command == "audit":
+        return cmd_audit(args)
     if args.command == "modules":
         for mid, cls in discover_modules().items():
             print(f"{mid:14} {cls.name} - {cls.description}")
