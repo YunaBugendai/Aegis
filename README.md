@@ -14,6 +14,27 @@ Windows bundle and run the same wizard again; it replaces only `.venv` and prese
 
 The separate `-source.zip` is the source-code archive; it is not the offline installer.
 
+### One-file online installer (Windows)
+
+For a version-independent installer, download
+[`packaging/windows/install-latest.bat`](https://raw.githubusercontent.com/YunaBugendai/Aegis/main/packaging/windows/install-latest.bat)
+and run it. The bootstrap checks GitHub for the latest stable release, downloads its Windows bundle,
+and launches the bundled setup wizard. Internet access is required. The wizard manages only Aegis-owned
+installation files and preserves reports and audit logs. It keeps a rollback copy of the previous virtual
+environment until the new installation passes its checks.
+
+### Development launcher (PowerShell)
+
+When running from a source checkout, use:
+
+```powershell
+.\run.ps1 scan https://your-own-site.example
+```
+
+The launcher creates `.venv` when absent, installs dependencies only when the dependency/project
+configuration changes, and runs Aegis with that environment's Python. Activation is not required,
+and PowerShell does not need to load a profile or change its execution policy permanently.
+
 ## Quick start
 ```bash
 pip install -r requirements.txt && pip install --no-deps -e .
