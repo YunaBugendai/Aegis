@@ -140,12 +140,20 @@ jobs:
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.whl dist/*.tar.gz dist/*.zip --clobber
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              # Keep a manually dispatched release as a preview.
+              gh release edit "$TAG" --prerelease=true --latest=false
+            else
+              # Promote a previously previewed tag when it is pushed as a stable version.
+              gh release edit "$TAG" --prerelease=false --latest=true
+            fi
           elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             # Manual dispatches are preview builds and are excluded by the stable updater.
             gh release create "$TAG" dist/* \
               --title "Aegis $TAG" \
               --notes-file CHANGELOG.md \
               --prerelease \
+              --latest=false \
               --target "$GITHUB_SHA"
           else
             # Pushing a version tag publishes a stable release for install-latest.
