@@ -38,9 +38,10 @@ class AegisApiTests(unittest.TestCase):
             started_at=now, finished_at=now, findings=[], checks=[], limitations=[],
             stats={"requests_sent": 1}, audit=[], error=None,
         )
+        captured = {}
         class FakeScanner:
             def __init__(self, config):
-                self.config = config
+                captured["config"] = config
             async def scan(self, target):
                 self.target = target
                 return fake_result
@@ -50,7 +51,8 @@ class AegisApiTests(unittest.TestCase):
                                         json={"domain": "example.com", "note": "check"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["status"], "completed")
-        self.assertLessEqual(FakeScanner.__dict__.get("max_requests", 80), 80)
+        self.assertLessEqual(captured["config"].max_requests, 80)
+        self.assertLessEqual(captured["config"].max_concurrency, 2)
         self.assertEqual(response.get_json()["assessment"]["headline"], "No significant findings")
 
 
