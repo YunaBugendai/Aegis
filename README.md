@@ -142,3 +142,18 @@ Transparency or subdomain enumeration, no DNSSEC signature validation, HTTP/1.1 
 assessment required* in every report. A clean report is not proof of security.
 
 License: proprietary placeholder in `pyproject.toml` - set it before distribution.
+
+
+## Authenticated API for Spes
+
+This repository includes an optional Flask API facade for Spes. Deploy it as a separate Render web service using the root `render.yaml` Blueprint. During initial Blueprint setup, provide a long random value for `AEGIS_API_TOKEN`; keep it secret.
+
+The API exposes:
+- `GET /healthz` — public liveness check.
+- `POST /v1/scan` — authenticated scan endpoint. It accepts only a bare hostname and a short operator note, and applies bounded, non-destructive scan settings.
+
+After the API service is live, configure the Spes web service with:
+- `SPES_AEGIS_API_URL` — the Aegis service's HTTPS `onrender.com` base URL.
+- `SPES_AEGIS_API_TOKEN` — the same secret configured as `AEGIS_API_TOKEN` on this service.
+
+Do not put the token in source control, issue comments, or chat messages. Render's free web services can spin down when idle, so the first request after inactivity can be slower; this is not a 24/7 availability guarantee.
