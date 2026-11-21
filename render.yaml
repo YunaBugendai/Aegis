@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     region: frankfurt
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && pip install .
     startCommand: gunicorn --bind 0.0.0.0:$PORT 'aegis_api:create_app()'
     healthCheckPath: /healthz
     autoDeployTrigger: commit
