@@ -17,6 +17,12 @@ class AegisApiTests(unittest.TestCase):
         self.addCleanup(self.env.stop)
         self.client = create_app().test_client()
 
+    def test_root_is_public_and_reports_service_readiness(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["service"], "AEGIS API")
+        self.assertEqual(response.get_json()["health"], "/healthz")
+
     def test_health_is_public_and_reports_version(self):
         response = self.client.get("/healthz")
         self.assertEqual(response.status_code, 200)
