@@ -21,6 +21,16 @@ def create_app() -> Flask:
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 
+    @app.get("/")
+    def index():
+        return jsonify({
+            "service": "AEGIS API",
+            "status": "ok",
+            "health": "/healthz",
+            "scan_endpoint": "/v1/scan",
+            "authentication": "bearer token required",
+        })
+
     @app.get("/healthz")
     def healthz():
         return jsonify({"status": "ok", "engine": "Aegis", "version": "0.2.0"})
